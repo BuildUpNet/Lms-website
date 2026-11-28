@@ -6,6 +6,7 @@ import { fileURLToPath } from "url";
 import { getMyResults, getResults, uploadResults } from "../controllers/resultController.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { roleMiddleware } from "../middleware/roleMiddleware.js";
+import { permissionMiddleware } from "../middleware/permissionMiddleware.js";
 
 const router = express.Router();
 const uploadDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "uploads");
@@ -34,8 +35,14 @@ const upload = multer({
     }
 });
 
-router.get("/", authMiddleware, roleMiddleware("admin", "teacher"), getResults);
-router.get("/mine", authMiddleware, roleMiddleware("student", "admin"), getMyResults);
-router.post("/upload", authMiddleware, roleMiddleware("admin", "teacher"), upload.single("file"), uploadResults);
+router.get("/", authMiddleware, permissionMiddleware("resource.results", "employee.results"), getResults);
+router.get(
+  "/mine",
+  authMiddleware,
+  roleMiddleware("student", "admin"),
+  permissionMiddleware("student.results", "student.analysis", "student.tests"),
+  getMyResults
+);
+router.post("/upload", authMiddleware, permissionMiddleware("resource.results", "employee.results"), upload.single("file"), uploadResults);
 
 export default router;

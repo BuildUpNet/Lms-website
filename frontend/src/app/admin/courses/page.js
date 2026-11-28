@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { courseAPI } from "@/services/api";
 
 const statusColor = {
@@ -202,6 +203,12 @@ export default function CoursesPage() {
                     <td className="px-4 py-3.5 text-gray-400 text-xs whitespace-nowrap">{c.created_at?.split("T")[0]}</td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2">
+                        <Link href={`/admin/batches?courseId=${encodeURIComponent(c.id)}`} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-[#C8102E] transition-colors hover:bg-red-50" aria-label={`Manage batches for ${c.course_name}`}>
+                          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16M4 12h16M4 17.5h16M7 4v5m10 3v5" />
+                          </svg>
+                          Batches
+                        </Link>
                         <button onClick={() => openEditCourse(c)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-50" aria-label={`Edit ${c.course_name}`}>
                           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                           Edit
@@ -296,6 +303,7 @@ export default function CoursesPage() {
           </div>
         </div>
       )}
+
     </div>
   );
 }

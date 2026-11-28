@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import db from '../config/db.js';
+import { getUserPermissions } from '../services/permissions.js';
 
 // Login
 export const login = async (req, res) => {
@@ -40,6 +41,7 @@ export const login = async (req, res) => {
         message: 'Invalid credentials'
       });
     }
+    const permissions = await getUserPermissions(user.id, user.role);
 
     // Generate JWT token
     const token = jwt.sign(
@@ -69,7 +71,8 @@ export const login = async (req, res) => {
       user: {
         id: user.id,
         username: user.username,
-        role: user.role
+        role: user.role,
+        permissions,
       }
     });
     
@@ -103,6 +106,7 @@ export const getMe = async (req, res) => {
     }
     
     const user = users[0];
+    const permissions = await getUserPermissions(user_id, user.role);
     
     // Get role-specific data
     let roleData = null;
@@ -135,7 +139,7 @@ export const getMe = async (req, res) => {
     
     res.status(200).json({
       success: true,
-      user,
+      user: { ...user, permissions },
       profile: roleData
     });
     

@@ -9,11 +9,15 @@ import teacherRoutes from "./routes/teacherRoutes.js";
 import staffRoutes   from "./routes/staffRoutes.js";
 import studentRoutes from "./routes/studentRoutes.js";
 import courseRoutes  from "./routes/courseRoutes.js";
+import batchRoutes from "./routes/batchRoutes.js";
 import galleryRoutes from "./routes/galleryRoutes.js";
 import heroBannerRoutes from "./routes/heroBannerRoutes.js";
 import studentPortalRoutes from "./routes/studentPortalRoutes.js";
 import dutyScheduleRoutes from "./routes/dutyScheduleRoutes.js";
 import resultRoutes from "./routes/resultRoutes.js"
+import permissionsRoutes from "./routes/permissionsRoutes.js";
+import parentRoutes from "./routes/parentRoutes.js";
+import parentPortalRoutes from "./routes/parentPortalRoutes.js";
 
 dotenv.config();
 if (!process.env.VERCEL) connectDB();
@@ -53,11 +57,15 @@ app.use("/api/students", studentRoutes);
 app.use("/api/teachers", teacherRoutes);
 app.use("/api/staff",   staffRoutes);
 app.use("/api/courses", courseRoutes);
+app.use("/api/batches", batchRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/hero-banners", heroBannerRoutes);
 app.use("/api/student-portal", studentPortalRoutes);
 app.use("/api/duty-schedules", dutyScheduleRoutes);
 app.use("/api/results",resultRoutes);
+app.use("/api/permissions", permissionsRoutes);
+app.use("/api/parents", parentRoutes);
+app.use("/api/parent-portal", parentPortalRoutes);
 
 app.get("/", (req, res) => {
     res.send("Lakshya LMS Backend is running!");

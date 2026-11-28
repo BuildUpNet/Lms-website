@@ -1,16 +1,26 @@
 import bcrypt from 'bcrypt';
 import db from '../config/db.js';
 
-export const getStudents = async (_req, res) => {
+export const getStudents = async (req, res) => {
   try {
+    const teacherFilter = req.user.role === 'admin'
+      ? ''
+      : `WHERE EXISTS (
+          SELECT 1
+          FROM student_batches sb
+          INNER JOIN teacher_batch_access tba ON tba.batch_id = sb.batch_id
+          WHERE sb.student_id = s.id AND tba.teacher_id = ?
+        )`;
+    const values = req.user.role === 'admin' ? [] : [req.teacherId];
     const [students] = await db.query(`
       SELECT s.id, s.user_id, s.admission_number, s.first_name, s.last_name,
              s.date_of_birth, s.gender, s.phone, s.address,
              s.admission_date, s.status, u.username
       FROM students s
       INNER JOIN users u ON s.user_id = u.id
+      ${teacherFilter}
       ORDER BY s.id DESC
-    `);
+    `, values);
     res.status(200).json({ success: true, data: students });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

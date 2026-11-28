@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { courseAPI, staffAPI, studentAPI, teacherAPI } from "@/services/api";
+import { usePermissions } from "@/contexts/PermissionContext";
 
 const stats = [
   { label: "Total Students", value: "1,284", change: "+12% this month", up: true, color: "bg-blue-500", icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" },
@@ -12,18 +13,18 @@ const stats = [
 ];
 
 const quickLinks = [
-  { label: "Add Course", href: "/admin/courses", icon: "M12 4v16m8-8H4", color: "bg-[#C8102E]" },
-  { label: "Add Faculty", href: "/admin/faculty", icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z", color: "bg-green-500" },
-  { label: "Add Staff", href: "/admin/staff", icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z", color: "bg-[#1a1a2e]" },
-  { label: "Assign Duties", href: "/admin/duty-schedule", icon: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14H3V6a2 2 0 012-2z", color: "bg-indigo-500" },
-  { label: "Upload Gallery", href: "/admin/gallery", icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z", color: "bg-indigo-500" },
+  { label: "Add Course", href: "/admin/courses", permission: "resource.courses", icon: "M12 4v16m8-8H4", color: "bg-[#C8102E]" },
+  { label: "Add Faculty", href: "/admin/faculty", permission: "resource.faculty", icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z", color: "bg-green-500" },
+  { label: "Add Staff", href: "/admin/staff", permission: "resource.staff", icon: "M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z", color: "bg-[#1a1a2e]" },
+  { label: "Assign Duties", href: "/admin/duty-schedule", permission: "resource.duty_schedules", icon: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14H3V6a2 2 0 012-2z", color: "bg-indigo-500" },
+  { label: "Upload Gallery", href: "/admin/gallery", permission: "resource.gallery", icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z", color: "bg-indigo-500" },
 ];
 
 const statLinks = {
-  "Total Students": "/admin/students",
-  "Active Courses": "/admin/courses",
-  "Faculty Members": "/admin/faculty",
-  "Staff Members": "/admin/staff",
+  "Total Students": { href: "/admin/students", permission: "resource.students" },
+  "Active Courses": { href: "/admin/courses", permission: "resource.courses" },
+  "Faculty Members": { href: "/admin/faculty", permission: "resource.faculty" },
+  "Staff Members": { href: "/admin/staff", permission: "resource.staff" },
 };
 
 const statusColor = {
@@ -32,6 +33,12 @@ const statusColor = {
 };
 
 export default function AdminDashboard() {
+  const { permissions, user } = usePermissions();
+  const canAccess = (permissionKey) => user?.role === "admin" || permissions[permissionKey] === true;
+  const canViewStudents = canAccess("resource.students");
+  const canViewCourses = canAccess("resource.courses");
+  const canViewFaculty = canAccess("resource.faculty");
+  const canViewStaff = canAccess("resource.staff");
   const [students, setStudents] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(true);
   const [studentsError, setStudentsError] = useState(false);
@@ -46,6 +53,10 @@ export default function AdminDashboard() {
   const [staffError, setStaffError] = useState(false);
 
   useEffect(() => {
+    if (!canViewStudents) {
+      setStudentsLoading(false);
+      return undefined;
+    }
     let active = true;
 
     studentAPI.getAll()
@@ -66,7 +77,7 @@ export default function AdminDashboard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canViewStudents]);
 
   const recentStudents = students.slice(0, 4);
   const recentCourses = [...courses]
@@ -74,6 +85,10 @@ export default function AdminDashboard() {
     .slice(0, 5);
 
   useEffect(() => {
+    if (!canViewCourses) {
+      setCoursesLoading(false);
+      return undefined;
+    }
     let active = true;
 
     courseAPI.getAll()
@@ -94,21 +109,34 @@ export default function AdminDashboard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canViewCourses]);
 
   useEffect(() => {
+    if (!canViewFaculty && !canViewStaff) {
+      setTeachersLoading(false);
+      setStaffLoading(false);
+      return undefined;
+    }
     let active = true;
 
-    Promise.allSettled([teacherAPI.getAll(), staffAPI.getAll()])
+    const requests = [
+      canViewFaculty ? teacherAPI.getAll() : Promise.resolve(null),
+      canViewStaff ? staffAPI.getAll() : Promise.resolve(null),
+    ];
+    Promise.allSettled(requests)
       .then(([teacherResult, staffResult]) => {
-        if (teacherResult.status === "fulfilled" && teacherResult.value.success && Array.isArray(teacherResult.value.data)) {
+        if (!canViewFaculty) {
+          if (active) setTeachersLoading(false);
+        } else if (teacherResult.status === "fulfilled" && teacherResult.value.success && Array.isArray(teacherResult.value.data)) {
           if (active) setTeachers(teacherResult.value.data);
         } else {
           console.error("Failed to load dashboard faculty count:", teacherResult.status === "rejected" ? teacherResult.reason : teacherResult.value.message);
           if (active) setTeachersError(true);
         }
 
-        if (staffResult.status === "fulfilled" && staffResult.value.success && Array.isArray(staffResult.value.data)) {
+        if (!canViewStaff) {
+          if (active) setStaffLoading(false);
+        } else if (staffResult.status === "fulfilled" && staffResult.value.success && Array.isArray(staffResult.value.data)) {
           if (active) setStaff(staffResult.value.data);
         } else {
           console.error("Failed to load dashboard staff count:", staffResult.status === "rejected" ? staffResult.reason : staffResult.value.message);
@@ -117,15 +145,15 @@ export default function AdminDashboard() {
       })
       .finally(() => {
         if (active) {
-          setTeachersLoading(false);
-          setStaffLoading(false);
+          if (canViewFaculty) setTeachersLoading(false);
+          if (canViewStaff) setStaffLoading(false);
         }
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [canViewFaculty, canViewStaff]);
 
   const statValues = {
     "Total Students": studentsError ? "—" : studentsLoading ? "…" : students.length,
@@ -147,7 +175,7 @@ export default function AdminDashboard() {
       {/* Welcome bar */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-extrabold text-[#1a1a2e]">Welcome back, Admin</h1>
+          <h1 className="text-xl font-extrabold text-[#1a1a2e]">Welcome back, {user?.username || "Admin"}</h1>
           <p className="text-sm text-gray-500 mt-0.5">Here's what's happening at Lakshya today.</p>
         </div>
         <span className="text-xs text-gray-400 bg-white border border-gray-200 px-3 py-1.5 rounded-full">
@@ -157,8 +185,8 @@ export default function AdminDashboard() {
 
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map(({ label, color, icon }) => (
-          <Link key={label} href={statLinks[label]} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex flex-col gap-3 transition-all hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8102E] focus-visible:ring-offset-2">
+        {stats.filter(({ label }) => canAccess(statLinks[label].permission)).map(({ label, color, icon }) => (
+          <Link key={label} href={statLinks[label].href} className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm flex flex-col gap-3 transition-all hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8102E] focus-visible:ring-offset-2">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{label}</p>
               <div className={`w-9 h-9 rounded-xl ${color} flex items-center justify-center`}>
@@ -177,7 +205,7 @@ export default function AdminDashboard() {
       <div>
         <h2 className="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wide">Quick Actions</h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {quickLinks.map(({ label, href, icon, color }) => (
+          {quickLinks.filter((item) => canAccess(item.permission)).map(({ label, href, icon, color }) => (
             <Link
               key={label}
               href={href}
@@ -198,7 +226,7 @@ export default function AdminDashboard() {
       <div className="grid lg:grid-cols-2 gap-6">
 
         {/* Recent Students */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        {canViewStudents && <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
             <h2 className="font-bold text-[#1a1a2e] text-sm">Recent Students</h2>
             <Link href="/admin/students" className="text-xs text-[#C8102E] font-semibold hover:underline">View all</Link>
@@ -233,10 +261,10 @@ export default function AdminDashboard() {
               <p className="px-5 py-8 text-center text-sm text-gray-400">No students have been added yet.</p>
             )}
           </div>
-        </div>
+        </div>}
 
         {/* Recent Courses */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        {canViewCourses && <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
             <h2 className="font-bold text-[#1a1a2e] text-sm">Recent Courses</h2>
             <Link href="/admin/courses" className="text-xs text-[#C8102E] font-semibold hover:underline">View all</Link>
@@ -270,7 +298,7 @@ export default function AdminDashboard() {
               <p className="px-5 py-8 text-center text-sm text-gray-400">No courses have been added yet.</p>
             )}
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

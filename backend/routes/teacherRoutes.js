@@ -12,7 +12,7 @@ import {
   deleteTeacher,
 } from '../controllers/teacherController.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
-import { roleMiddleware } from '../middleware/roleMiddleware.js';
+import { permissionMiddleware } from '../middleware/permissionMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'uploads', 'faculty');
@@ -43,11 +43,10 @@ const router = express.Router();
 router.get('/public', getPublicTeachers);
 
 router.use(authMiddleware);
-router.use(roleMiddleware('admin'));
 
-router.get('/', getTeachers);
-router.post('/', upload.single('image'), createTeacher);
-router.put('/:id', upload.single('image'), updateTeacher);
-router.delete('/:id', deleteTeacher);
+router.get('/', permissionMiddleware('resource.faculty'), getTeachers);
+router.post('/', permissionMiddleware('resource.faculty'), upload.single('image'), createTeacher);
+router.put('/:id', permissionMiddleware('resource.faculty'), upload.single('image'), updateTeacher);
+router.delete('/:id', permissionMiddleware('resource.faculty'), deleteTeacher);
 
 export default router;

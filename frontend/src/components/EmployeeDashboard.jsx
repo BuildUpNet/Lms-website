@@ -58,6 +58,33 @@ const navGroups = [
   },
 ];
 
+const sectionPermissions = {
+  dashboard: "employee.dashboard",
+  profile: "employee.profile",
+  attendance: "employee.attendance",
+  results: "employee.results",
+  leave: "employee.leave",
+  schedule: "employee.schedule",
+  documents: "employee.documents",
+  announcements: "employee.announcements",
+  "student-queries": "employee.student_queries",
+  help: "employee.help",
+  content: "employee.content",
+  settings: "employee.settings",
+};
+
+const resourceLinks = [
+  { label: "Admin dashboard", href: "/admin", permission: "resource.dashboard" },
+  { label: "Students", href: "/admin/students", permission: "resource.students" },
+  { label: "Results", href: "/admin/results", permission: "resource.results" },
+  { label: "Courses", href: "/admin/courses", permission: "resource.courses" },
+  { label: "Staff", href: "/admin/staff", permission: "resource.staff" },
+  { label: "Faculty", href: "/admin/faculty", permission: "resource.faculty" },
+  { label: "Gallery", href: "/admin/gallery", permission: "resource.gallery" },
+  { label: "Hero banners", href: "/admin/hero-banners", permission: "resource.hero_banners" },
+  { label: "Duty schedules", href: "/admin/duty-schedule", permission: "resource.duty_schedules" },
+];
+
 const teacher = {
   name: "Dr. Ananya Sharma",
   initials: "AS",
@@ -1144,7 +1171,7 @@ function SettingsView({ notificationsEnabled, setNotificationsEnabled, onLogout,
   );
 }
 
-function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashboard", scheduleEmployeeType, scheduleEmployeeId }) {
+function TeacherPortalContent({ allowedRoles, noLayout = false, defaultSection = "dashboard", scheduleEmployeeType, scheduleEmployeeId }) {
   const [activeSection, setActiveSection] = useState(defaultSection);
   const [isAdminUser, setIsAdminUser] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -1154,6 +1181,7 @@ function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashb
   const [notificationsEnabled, setNotificationsEnabled] = useState([true, true, true]);
   const [previewMessage, setPreviewMessage] = useState("");
   const [studentQueries, setStudentQueries] = useState([]);
+  const [permissionMap, setPermissionMap] = useState({});
   const [dutySchedule, setDutySchedule] = useState(null);
   const [scheduleLoading, setScheduleLoading] = useState(true);
   const [scheduleError, setScheduleError] = useState("");
@@ -1169,6 +1197,7 @@ function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashb
     }
     const isAdmin = user.role === "admin";
     setIsAdminUser(isAdmin);
+    setPermissionMap(user.permissions || {});
 
     if (isAdmin && (!scheduleEmployeeType || !scheduleEmployeeId)) {
       setDutySchedule(null);
@@ -1202,10 +1231,24 @@ function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashb
     };
   }, [scheduleEmployeeType, scheduleEmployeeId]);
 
-  const allItems = navGroups.flatMap((group) => group.items);
-  const activeItem = allItems.find((item) => item.id === activeSection) || allItems[0];
+  const canAccess = (permissionKey) => isAdminUser || permissionMap[permissionKey] === true;
+  const accessibleGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        (item.id !== "results" || allowedRoles.includes("teacher")) &&
+        (item.id !== "student-queries" || allowedRoles.includes("teacher")) &&
+        canAccess(sectionPermissions[item.id])
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+  const allItems = accessibleGroups.flatMap((group) => group.items);
+  const activeItem = allItems.find((item) => item.id === activeSection) || allItems[0] || { label: "Portal" };
+  const visibleSection = activeItem?.id || "";
+  const visibleResourceLinks = resourceLinks.filter((item) => canAccess(item.permission));
   const portalLabel = allowedRoles.includes("staff") ? "Staff portal" : "Teacher portal";
   const navigate = (id) => {
+    if (!canAccess(sectionPermissions[id])) return;
     setActiveSection(id);
     setSidebarOpen(false);
     setPreviewMessage("");
@@ -1266,10 +1309,9 @@ function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashb
     content: <ContentUploadView onSubmitted={setPreviewMessage} />,
     settings: <SettingsView notificationsEnabled={notificationsEnabled} setNotificationsEnabled={setNotificationsEnabled} onLogout={handleLogout} loggingOut={loggingOut} />,
     ...(allowedRoles.includes("teacher") ? { results: <TeacherResultsView /> } : {}),
-  }[activeSection];
+  }[visibleSection];
 
   return (
-    <ProtectedRoute allowedRoles={allowedRoles}>
       <div className={noLayout ? "" : "min-h-screen bg-[#f5f6fa] text-gray-800"}>
         {!noLayout && sidebarOpen && <button aria-label="Close navigation" onClick={() => setSidebarOpen(false)} className="fixed inset-0 z-30 bg-[#101324]/50 lg:hidden" />}
         {!noLayout && (
@@ -1287,14 +1329,11 @@ function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashb
           </div>
 
           <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-            {navGroups.map((group) => (
+            {accessibleGroups.map((group) => (
               <div key={group.title}>
                 <p className="mb-2 px-3 text-[9px] font-extrabold tracking-[0.2em] text-white/35">{group.title}</p>
-                <div className="space-y-1">{group.items.filter((item) =>
-                  (item.id !== "results" || allowedRoles.includes("teacher")) &&
-                  (item.id !== "student-queries" || allowedRoles.includes("teacher"))
-                ).map((item) => (
-                  <button key={item.id} onClick={() => navigate(item.id)} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${activeSection === item.id ? "bg-[#C8102E] text-white shadow-md shadow-red-950/20" : "text-white/60 hover:bg-white/[0.07] hover:text-white"}`}>
+                <div className="space-y-1">{group.items.map((item) => (
+                  <button key={item.id} onClick={() => navigate(item.id)} className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-xs font-semibold transition ${visibleSection === item.id ? "bg-[#C8102E] text-white shadow-md shadow-red-950/20" : "text-white/60 hover:bg-white/[0.07] hover:text-white"}`}>
                     <Icon d={item.icon} className="h-[18px] w-[18px] shrink-0" />
                     <span>{item.label}</span>
                     {item.id === "help" && <span className="ml-auto rounded-full bg-[#F5C518] px-1.5 py-0.5 text-[9px] font-extrabold text-[#1a1a2e]">2</span>}
@@ -1303,6 +1342,19 @@ function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashb
                 ))}</div>
               </div>
             ))}
+            {visibleResourceLinks.length > 0 && (
+              <div>
+                <p className="mb-2 px-3 text-[9px] font-extrabold tracking-[0.2em] text-white/35">ADDITIONAL RESOURCES</p>
+                <div className="space-y-1">
+                  {visibleResourceLinks.map((item) => (
+                    <Link key={item.href} href={item.href} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold text-white/60 transition hover:bg-white/[0.07] hover:text-white">
+                      <Icon d={iconPaths.arrow} className="h-[18px] w-[18px] shrink-0" />
+                      <span>{item.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </nav>
 
           <div className="border-t border-white/10 p-4">
@@ -1332,11 +1384,24 @@ function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashb
 
           <main className={noLayout ? "space-y-5" : "mx-auto max-w-[1500px] space-y-5 p-4 sm:p-6 lg:p-8"}>
             {previewMessage && <div role="status" className="flex items-start justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800"><span>{previewMessage}</span><button onClick={() => setPreviewMessage("")} aria-label="Dismiss message" className="font-bold">×</button></div>}
-            {content}
+            {content || <p className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-800">No teacher or staff portal sections are enabled for this role. Contact your administrator.</p>}
             {!noLayout && <footer className="border-t border-gray-200 pt-4 text-[10px] text-gray-400">Lakshya Teacher Portal · {teacher.employeeId}</footer>}
           </main>
         </div>
       </div>
+  );
+}
+
+function TeacherPortal({ allowedRoles, noLayout = false, defaultSection = "dashboard", scheduleEmployeeType, scheduleEmployeeId }) {
+  return (
+    <ProtectedRoute allowedRoles={allowedRoles}>
+      <TeacherPortalContent
+        allowedRoles={allowedRoles}
+        noLayout={noLayout}
+        defaultSection={defaultSection}
+        scheduleEmployeeType={scheduleEmployeeType}
+        scheduleEmployeeId={scheduleEmployeeId}
+      />
     </ProtectedRoute>
   );
 }

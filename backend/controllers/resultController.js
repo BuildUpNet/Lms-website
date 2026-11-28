@@ -87,9 +87,27 @@ const getResultRows = async (whereClause, values) => {
     }));
 };
 
-export const getResults = async (_req, res) => {
+export const getResults = async (req, res) => {
     try {
-        const results = await getResultRows("", []);
+        if (req.user.role !== "admin" && req.user.role !== "teacher") {
+            return res.status(403).json({ success: false, message: "Student results are available only to administrators and assigned teachers." });
+        }
+        const teacherScope = req.user.role === "admin"
+            ? { whereClause: "", values: [] }
+            : {
+                whereClause: `WHERE EXISTS (
+                    SELECT 1
+                    FROM teachers t
+                    INNER JOIN teacher_batch_access tba ON tba.teacher_id = t.id
+                    INNER JOIN batch_subjects bs
+                      ON bs.batch_id = tba.batch_id AND bs.subject_id = r.subject_id
+                    INNER JOIN student_batches sb
+                      ON sb.batch_id = tba.batch_id AND sb.student_id = s.id
+                    WHERE t.user_id = ?
+                )`,
+                values: [req.user.user_id],
+            };
+        const results = await getResultRows(teacherScope.whereClause, teacherScope.values);
         res.status(200).json({ success: true, data: results });
     } catch (error) {
         console.error("Error fetching results:", error);
@@ -246,6 +264,37 @@ export const uploadResults = async (req, res) => {
             uniqueRows.add(key);
             row.studentId = studentIds.get(row.admissionNumber.toLowerCase());
             row.subjectId = subjectIds.get(row.subject.toLowerCase());
+        }
+
+        if (req.user.role !== "admin") {
+            if (req.user.role !== "teacher") {
+                return res.status(403).json({ success: false, message: "Only administrators or assigned teachers can upload student results." });
+            }
+            const studentIds = [...new Set(parsedRows.map((row) => row.studentId))];
+            const subjectIdsForScope = [...new Set(parsedRows.map((row) => row.subjectId))];
+            const [accessibleRows] = await db.query(
+                `SELECT DISTINCT sb.student_id, bs.subject_id
+                 FROM teachers t
+                 INNER JOIN teacher_batch_access tba ON tba.teacher_id = t.id
+                 INNER JOIN batch_subjects bs ON bs.batch_id = tba.batch_id
+                 INNER JOIN student_batches sb ON sb.batch_id = tba.batch_id
+                 WHERE t.user_id = ?
+                   AND sb.student_id IN (?)
+                   AND bs.subject_id IN (?)`,
+                [req.user.user_id, studentIds, subjectIdsForScope]
+            );
+            const accessiblePairs = new Set(
+                accessibleRows.map((row) => `${row.student_id}:${row.subject_id}`)
+            );
+            const outOfScope = parsedRows.find(
+                (row) => !accessiblePairs.has(`${row.studentId}:${row.subjectId}`)
+            );
+            if (outOfScope) {
+                throw Object.assign(
+                    new Error(`Spreadsheet row ${outOfScope.rowNumber}: student or subject is outside your assigned batches`),
+                    { status: 403 }
+                );
+            }
         }
 
         connection = await db.getConnection();

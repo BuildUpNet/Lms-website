@@ -50,7 +50,39 @@ export const getTeachers = async (req, res) => {
       INNER JOIN users u ON t.user_id = u.id
       ORDER BY t.created_at DESC
     `);
-    res.status(200).json({ success: true, data: teachers });
+    const teacherIds = teachers.map((teacher) => teacher.id);
+    const [assignments] = teacherIds.length
+      ? await db.query(
+        `SELECT tba.teacher_id, b.id AS batch_id, b.batch_name, c.course_name
+         FROM teacher_batch_access tba
+         INNER JOIN batches b ON b.id = tba.batch_id
+         INNER JOIN courses c ON c.id = b.course_id
+         WHERE tba.teacher_id IN (?)
+         ORDER BY c.course_name, b.batch_name`,
+        [teacherIds]
+      )
+      : [[]];
+    const batchesByTeacher = new Map();
+    for (const assignment of assignments) {
+      const teacherBatches = batchesByTeacher.get(assignment.teacher_id) || [];
+      teacherBatches.push({
+        id: Number(assignment.batch_id),
+        batch_name: assignment.batch_name,
+        course_name: assignment.course_name,
+      });
+      batchesByTeacher.set(assignment.teacher_id, teacherBatches);
+    }
+    res.status(200).json({
+      success: true,
+      data: teachers.map((teacher) => {
+        const assignedBatches = batchesByTeacher.get(teacher.id) || [];
+        return {
+          ...teacher,
+          batch_ids: assignedBatches.map((batch) => batch.id),
+          assigned_batches: assignedBatches,
+        };
+      }),
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -82,7 +114,7 @@ export const createTeacher = async (req, res) => {
 
     const {
       username, password, employee_id, first_name, last_name, phone, email,
-      specialization, joining_date, status, years_experience,
+      joining_date, status, years_experience,
     } = req.body;
 
     if (!username || !password || !employee_id || !first_name || !phone) {
@@ -121,7 +153,7 @@ export const createTeacher = async (req, res) => {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         user_id, employee_id, first_name, last_name || null, phone, email || null,
-        specialization || null, joining_date || null, status || 'active',
+        null, joining_date || null, status || 'active',
         req.file ? `/uploads/faculty/${req.file.filename}` : null, experience,
       ]
     );
@@ -152,7 +184,7 @@ export const updateTeacher = async (req, res) => {
     transactionStarted = true;
     const { id } = req.params;
     const {
-      first_name, last_name, phone, email, specialization, joining_date, status,
+      first_name, last_name, phone, email, joining_date, status,
       years_experience,
     } = req.body;
     const [existingTeachers] = await connection.query(
@@ -192,11 +224,11 @@ export const updateTeacher = async (req, res) => {
 
     await connection.query(
       `UPDATE teachers
-       SET first_name=?, last_name=?, phone=?, email=?, specialization=?, joining_date=?, status=?,
+       SET first_name=?, last_name=?, phone=?, email=?, specialization=NULL, joining_date=?, status=?,
            profile_image=COALESCE(?, profile_image), years_experience=?
        WHERE id=?`,
       [
-        first_name, last_name || null, phone, email || null, specialization || null,
+        first_name, last_name || null, phone, email || null,
         joining_date || null, status || 'active',
         req.file ? `/uploads/faculty/${req.file.filename}` : null, experience, id,
       ]
@@ -229,6 +261,7 @@ export const deleteTeacher = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Teacher not found' });
     }
 
+    await connection.query('DELETE FROM teacher_batch_access WHERE teacher_id = ?', [id]);
     await connection.query('DELETE FROM teachers WHERE id = ?', [id]);
     await connection.query('DELETE FROM users WHERE id = ?', [rows[0].user_id]);
 

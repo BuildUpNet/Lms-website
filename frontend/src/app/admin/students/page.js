@@ -129,6 +129,7 @@ export default function StudentsPage() {
   const handleEdit = (student) => {
     setEditingStudent(student);
     setForm({
+      
       ...emptyForm,
       username: student.username || "",
       admission_number: student.admission_number || "",

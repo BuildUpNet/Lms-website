@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useLogout } from "@/hooks/useLogout";
-import { employeeDutyScheduleAPI, studentAPI } from "@/services/api";
+import { authAPI, employeeDutyScheduleAPI, studentAPI } from "@/services/api";
 import { FaArrowLeft } from "react-icons/fa6";
 import EmployeeDashboard from "@/components/EmployeeDashboard";
 import StudentDashboard   from "@/app/student/dashboard/page";
@@ -21,60 +21,94 @@ const navItems = [
   {
     label: "Dashboard",
     href: "/admin",
+    permission: "resource.dashboard",
     icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
   },
   {
     label: "Students",
     href: "/admin/students",
+    permission: "resource.students",
     icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
   },
   {
     label: "Results",
     href: "/admin/results",
+    permission: "resource.results",
     icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4",
   },
   {
     label: "Courses",
     href: "/admin/courses",
+    permission: "resource.courses",
     icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+  },
+  {
+    label: "Batches",
+    href: "/admin/batches",
+    permission: "resource.courses",
+    icon: "M8 3v3m8-3v3M4 9h16M5 5h14a1 1 0 011 1v13H4V6a1 1 0 011-1zm3 8h3m-3 3h6",
   },
   {
     label: "Staff",
     href: "/admin/staff",
+    permission: "resource.staff",
     icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zM5 3a2 2 0 00-2 2v1",
   },
   {
     label: "Faculty",
     href: "/admin/faculty",
+    permission: "resource.faculty",
     icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
   },
   {
     label: "Gallery",
     href: "/admin/gallery",
+    permission: "resource.gallery",
     icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
   },
   {
     label: "Hero Banners",
     href: "/admin/hero-banners",
+    permission: "resource.hero_banners",
     icon: "M4 6h16M4 12h16M4 18h16M7 3v18m10-18v18",
   },
   {
     label: "Duty Schedules",
     href: "/admin/duty-schedule",
+    permission: "resource.duty_schedules",
     icon: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14H3V6a2 2 0 012-2zm3 10h3m-3 4h5",
   },
+  {
+    label: "Parent Accounts",
+    href: "/admin/parents",
+    adminOnly: true,
+    icon: "M16 11a4 4 0 10-8 0 4 4 0 008 0zm-12 9a8 8 0 0116 0M19 8a3 3 0 010 6m2 6a6 6 0 00-3-5.2",
+  },
+  {
+    label: "Roles & Permissions",
+    href: "/admin/roles-permissions",
+    adminOnly: true,
+    icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
+  },
 ];
+
+const getAdminPermission = (pathname) => {
+  if (pathname === "/admin") return "resource.dashboard";
+  const item = navItems.find((navItem) => navItem.href !== "/admin" && pathname.startsWith(navItem.href));
+  return item?.permission || (item?.adminOnly ? "admin.roles" : "resource.dashboard");
+};
 
 const previewIcons = {
   home: navItems[0].icon,
   students: navItems[1].icon,
   results: navItems[2].icon,
   courses: navItems[3].icon,
-  staff: navItems[4].icon,
-  faculty: navItems[5].icon,
-  gallery: navItems[6].icon,
-  banners: navItems[7].icon,
-  dutySchedules: navItems[8].icon,
+  batches: navItems[4].icon,
+  staff: navItems[5].icon,
+  faculty: navItems[6].icon,
+  gallery: navItems[7].icon,
+  banners: navItems[8].icon,
+  dutySchedules: navItems[9].icon,
   profile: "M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z",
   attendance: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14H3V6a2 2 0 012-2zm3 10h3m-3 4h8",
   schedule: "M12 6v6l4 2m5-2a9 9 0 11-18 0 9 9 0 0118 0z",
@@ -90,7 +124,7 @@ const teacherPreviewSections = [
   {
     title: "My Work",
     items: [
-      { id: "profile",       label: "My Profile",       icon: previewIcons.profile },
+      { id: "profile",       label: "My Pror ofile",       icon: previewIcons.profile },
       { id: "attendance",    label: "Attendance",        icon: previewIcons.attendance },
       { id: "results",       label: "Results",           icon: previewIcons.results },
       { id: "leave",         label: "Leave Management",  icon: previewIcons.schedule },
@@ -99,7 +133,7 @@ const teacherPreviewSections = [
     ],
   },
   {
-    title: "Communication",
+    title: "Communication",   
     items: [
       { id: "announcements", label: "Announcements",  icon: previewIcons.announcements },
       { id: "help",          label: "HR Help Desk",   icon: previewIcons.help },
@@ -135,6 +169,7 @@ export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [previewRole, setPreviewRole] = useState("admin");
+  const [accessUser, setAccessUser] = useState(null);
   const [previewSection, setPreviewSection] = useState("dashboard");
   const [students, setStudents] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
@@ -145,7 +180,45 @@ export default function AdminLayout({ children }) {
   const [previewEmployeesLoading, setPreviewEmployeesLoading] = useState(false);
   const [previewEmployeesError, setPreviewEmployeesError] = useState("");
   const { loggingOut, handleLogout } = useLogout();
-  const isPreviewingRole = previewRole !== "admin";
+  const isAdminUser = accessUser?.role === "admin";
+  const isPreviewingRole = isAdminUser && previewRole !== "admin";
+  const visibleNavItems = navItems.filter((item) =>
+    item.adminOnly ? isAdminUser : isAdminUser || Boolean(accessUser?.permissions?.[item.permission])
+  );
+  const menuSections = isPreviewingRole ? roleMenuSections[previewRole] : [{ title: "", items: visibleNavItems }];
+  const requiredPermission = getAdminPermission(pathname);
+  const returnPortal = accessUser?.role === "teacher"
+    ? "/teacher/dashboard"
+    : accessUser?.role === "staff"
+      ? "/staff/dashboard"
+      : accessUser?.role === "student"
+        ? [
+          ["student.dashboard", "/student/dashboard"],
+          ["student.courses", "/student/courses"],
+          ["student.study_material", "/student/study-material"],
+          ["student.tests", "/student/tests"],
+          ["student.analysis", "/student/analysis"],
+          ["student.support", "/student/support"],
+          ["student.question_bank", "/student/question-bank"],
+          ["student.schedule", "/student/schedule"],
+          ["student.lectures", "/student/lectures"],
+          ["student.attendance", "/student/attendance"],
+          ["student.results", "/student/results"],
+          ["student.profile", "/student/profile"],
+        ].find(([permission]) => accessUser.permissions?.[permission])?.[1]
+        : null;
+
+  useEffect(() => {
+    let active = true;
+    authAPI.getMe()
+      .then((response) => {
+        if (active && response.success && response.user) setAccessUser(response.user);
+      })
+      .catch((error) => console.error("Failed to load account permissions:", error));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (previewRole !== "student") return undefined;
@@ -223,7 +296,7 @@ export default function AdminLayout({ children }) {
   const previewRoleLabel = rolePills.find((r) => r.value === previewRole)?.label ?? previewRole;
 
   return (
-    <ProtectedRoute allowedRoles={["admin"]}>
+    <ProtectedRoute requiredPermission={requiredPermission}>
       <div className="min-h-screen bg-[#f7f8fc] flex">
 
       {/* ── Sidebar ──────────────────────────────────── */}
@@ -256,6 +329,7 @@ export default function AdminLayout({ children }) {
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
 
           {/* ── Role Switcher ── */}
+          {isAdminUser && <>
           <p className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
             View As
           </p>
@@ -337,7 +411,8 @@ export default function AdminLayout({ children }) {
               {previewEmployeesError && <p role="alert" className="mt-2 px-1 text-xs text-red-300">{previewEmployeesError}</p>}
             </div>
           )}
-          {roleMenuSections[previewRole].map(({ title, items }, sectionIndex) => (
+          </>}
+          {menuSections.map(({ title, items }, sectionIndex) => (
             <div key={title || sectionIndex} className={sectionIndex ? "mt-4" : ""}>
               {title && (
                 <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
@@ -402,6 +477,11 @@ export default function AdminLayout({ children }) {
 
         {/* Bottom — back to site */}
         <div className="px-3 py-4 border-t border-white/10 space-y-2">
+          {!isAdminUser && returnPortal && (
+            <Link href={returnPortal} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-yellow-300 hover:bg-white/5 hover:text-white transition-all">
+              <FaArrowLeft /> Back to {accessUser.role} portal
+            </Link>
+          )}
           <Link
             href="/"
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-all"

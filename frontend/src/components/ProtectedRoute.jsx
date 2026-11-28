@@ -3,11 +3,15 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authAPI } from "@/services/api";
+import { PermissionProvider } from "@/contexts/PermissionContext";
 
-export default function ProtectedRoute({ children, allowedRoles = [] }) {
+const NO_ALLOWED_ROLES = [];
+
+export default function ProtectedRoute({ children, allowedRoles = NO_ALLOWED_ROLES, requiredPermission }) {
   const router = useRouter();
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [authorizedUser, setAuthorizedUser] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -26,7 +30,7 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
         }
 
         // 2. Pre-check role from storage
-        if (userStr && allowedRoles.length > 0) {
+        if (userStr && allowedRoles.length > 0 && !requiredPermission) {
           try {
             const parsedUser = JSON.parse(userStr);
             if (parsedUser?.role && !allowedRoles.includes(parsedUser.role)) {
@@ -49,14 +53,18 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
           const user = response.user;
           localStorage.setItem("user", JSON.stringify(user));
 
-          // Check server-verified role permissions
-          if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
+          const roleAllowed = allowedRoles.length === 0 || allowedRoles.includes(user.role);
+          const permissionAllowed = !requiredPermission
+            || user.role === "admin"
+            || user.permissions?.[requiredPermission] === true;
+          if (!roleAllowed || !permissionAllowed) {
             console.error("Access denied: insufficient permissions");
             setIsAuthorized(false);
-            router.replace("/login");
+            router.replace("/unauthorized");
             return;
           }
 
+          setAuthorizedUser(user);
           setIsAuthorized(true);
         } else {
           // Token is invalid or expired
@@ -85,7 +93,7 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     return () => {
       isMounted = false;
     };
-  }, [router, allowedRoles]);
+  }, [router, allowedRoles, requiredPermission]);
 
   if (isLoading) {
     return (
@@ -102,5 +110,5 @@ export default function ProtectedRoute({ children, allowedRoles = [] }) {
     return null;
   }
 
-  return <>{children}</>;
+  return <PermissionProvider user={authorizedUser}>{children}</PermissionProvider>;
 }

@@ -13,7 +13,7 @@ import {
   uploadHeroBanner,
 } from '../controllers/heroBannerController.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
-import { roleMiddleware } from '../middleware/roleMiddleware.js';
+import { permissionMiddleware } from '../middleware/permissionMiddleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadDir = path.join(__dirname, '..', 'uploads', 'hero-banners');
@@ -42,10 +42,10 @@ const upload = multer({
 const router = express.Router();
 
 router.get('/', getActiveHeroBanners);
-router.get('/admin', authMiddleware, roleMiddleware('admin'), getAllHeroBanners);
-router.post('/', authMiddleware, roleMiddleware('admin'), upload.single('image'), uploadHeroBanner);
-router.patch('/:id/active', authMiddleware, roleMiddleware('admin'), setHeroBannerActive);
-router.patch('/:id/order', authMiddleware, roleMiddleware('admin'), setHeroBannerOrder);
-router.delete('/:id', authMiddleware, roleMiddleware('admin'), deleteHeroBanner);
+router.get('/admin', authMiddleware, permissionMiddleware('resource.hero_banners'), getAllHeroBanners);
+router.post('/', authMiddleware, permissionMiddleware('resource.hero_banners'), upload.single('image'), uploadHeroBanner);
+router.patch('/:id/active', authMiddleware, permissionMiddleware('resource.hero_banners'), setHeroBannerActive);
+router.patch('/:id/order', authMiddleware, permissionMiddleware('resource.hero_banners'), setHeroBannerOrder);
+router.delete('/:id', authMiddleware, permissionMiddleware('resource.hero_banners'), deleteHeroBanner);
 
 export default router;

@@ -2,28 +2,41 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import LogoutModal from "@/components/LogoutModal";
 import { useLogout } from "@/hooks/useLogout";
 import Icon from "@/components/Icon";
 import { icons } from "./icons";
+import { usePermissions } from "@/contexts/PermissionContext";
 
 const ALLOWED_ROLES = ["student", "admin"];
 
 const navItems = [
-  { label: "Dashboard", href: "/student/dashboard", icon: icons.home },
-  { label: "My Courses", href: "/student/courses", icon: icons.book },
-  { label: "Study Material", href: "/student/study-material", icon: icons.document },
-  { label: "Test & Exams", href: "/student/tests", icon: icons.clipboardCheck },
-  { label: "Analysis", href: "/student/analysis", icon: icons.chart },
-  { label: "Student Support", href: "/student/support", icon: icons.support },
-  { label: "Question Bank", href: "/student/question-bank", icon: icons.question },
-  { label: "Class Schedule", href: "/student/schedule", icon: icons.calendar },
-  { label: "Recorded Lectures", href: "/student/lectures", icon: icons.video },
-  { label: "Attendance", href: "/student/attendance", icon: icons.clipboardCheck },
-  { label: "Results", href: "/student/results", icon: icons.document },
-  { label: "My Profile", href: "/student/profile", icon: icons.user },
+  { label: "Dashboard", href: "/student/dashboard", icon: icons.home, permission: "student.dashboard" },
+  { label: "My Courses", href: "/student/courses", icon: icons.book, permission: "student.courses" },
+  { label: "Study Material", href: "/student/study-material", icon: icons.document, permission: "student.study_material" },
+  { label: "Test & Exams", href: "/student/tests", icon: icons.clipboardCheck, permission: "student.tests" },
+  { label: "Analysis", href: "/student/analysis", icon: icons.chart, permission: "student.analysis" },
+  { label: "Student Support", href: "/student/support", icon: icons.support, permission: "student.support" },
+  { label: "Question Bank", href: "/student/question-bank", icon: icons.question, permission: "student.question_bank" },
+  { label: "Class Schedule", href: "/student/schedule", icon: icons.calendar, permission: "student.schedule" },
+  { label: "Recorded Lectures", href: "/student/lectures", icon: icons.video, permission: "student.lectures" },
+  { label: "Attendance", href: "/student/attendance", icon: icons.clipboardCheck, permission: "student.attendance" },
+  { label: "Results", href: "/student/results", icon: icons.document, permission: "student.results" },
+  { label: "My Profile", href: "/student/profile", icon: icons.user, permission: "student.profile" },
+];
+
+const resourceLinks = [
+  { label: "Admin dashboard", href: "/admin", permission: "resource.dashboard" },
+  { label: "Students", href: "/admin/students", permission: "resource.students" },
+  { label: "Results", href: "/admin/results", permission: "resource.results" },
+  { label: "Courses", href: "/admin/courses", permission: "resource.courses" },
+  { label: "Staff", href: "/admin/staff", permission: "resource.staff" },
+  { label: "Faculty", href: "/admin/faculty", permission: "resource.faculty" },
+  { label: "Gallery", href: "/admin/gallery", permission: "resource.gallery" },
+  { label: "Hero banners", href: "/admin/hero-banners", permission: "resource.hero_banners" },
+  { label: "Duty schedules", href: "/admin/duty-schedule", permission: "resource.duty_schedules" },
 ];
 
 function readUsername() {
@@ -51,23 +64,38 @@ function readAdminPortalContext() {
 
 export default function StudentLayout({ children }) {
   const pathname = usePathname();
+  const activeItem = navItems.find((item) => pathname.startsWith(item.href)) || navItems[0];
+  return (
+    <ProtectedRoute
+      allowedRoles={ALLOWED_ROLES}
+      requiredPermission={activeItem.permission}
+    >
+      <StudentLayoutContent pathname={pathname}>{children}</StudentLayoutContent>
+    </ProtectedRoute>
+  );
+}
+
+function StudentLayoutContent({ children, pathname }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [username] = useState(readUsername);
   const [adminPortalContext, setAdminPortalContext] = useState(null);
   const { loggingOut, handleLogout } = useLogout();
+  const { canAccess } = usePermissions();
 
   useEffect(() => {
     setAdminPortalContext(readAdminPortalContext());
   }, [pathname]);
 
   const current = navItems.find((item) => pathname.startsWith(item.href));
+  const visibleNavItems = navItems.filter((item) => canAccess(item.permission));
+  const visibleResourceLinks = resourceLinks.filter((item) => canAccess(item.permission));
   const initial = (username || "S").charAt(0).toUpperCase();
   const portalQuery = adminPortalContext
     ? `?adminView=1&studentId=${encodeURIComponent(adminPortalContext.studentId)}`
     : "";
 
   return (
-    <ProtectedRoute allowedRoles={ALLOWED_ROLES}>
+    <>
       <div className="min-h-screen bg-[#f7f8fc] flex">
         {sidebarOpen && (
           <div className="fixed inset-0 bg-black/50 z-20 lg:hidden" onClick={() => setSidebarOpen(false)} />
@@ -90,7 +118,7 @@ export default function StudentLayout({ children }) {
 
             <nav className="flex-1 px-3 py-4 space-y-1">
               <p className="text-gray-500 text-xs font-semibold uppercase tracking-widest px-3 mb-3">Main Menu</p>
-              {navItems.map(({ label, href, icon }) => {
+              {visibleNavItems.map(({ label, href, icon }) => {
                 const active = pathname.startsWith(href);
                 return (
                   <Link
@@ -106,6 +134,17 @@ export default function StudentLayout({ children }) {
                   </Link>
                 );
               })}
+              {visibleResourceLinks.length > 0 && (
+                <div className="mt-5 border-t border-white/10 pt-4">
+                  <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-gray-500">Additional resources</p>
+                  {visibleResourceLinks.map(({ label, href }) => (
+                    <Link key={href} href={href} onClick={() => setSidebarOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-400 transition hover:bg-white/5 hover:text-white">
+                      <Icon d={icons.document} className="h-5 w-5 shrink-0" />
+                      <span>{label}</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </nav>
 
             <div className="px-3 py-4 border-t border-white/10 space-y-2">
@@ -170,6 +209,6 @@ export default function StudentLayout({ children }) {
         </div>
       </div>
       <LogoutModal isOpen={loggingOut} />
-    </ProtectedRoute>
+    </>
   );
 }

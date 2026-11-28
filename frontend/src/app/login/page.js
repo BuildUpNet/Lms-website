@@ -51,6 +51,32 @@ export default function LoginPage() {
         }
         localStorage.setItem("user", JSON.stringify(data.user));
 
+        const studentLanding = [
+          ["student.dashboard", "/student/dashboard"],
+          ["student.courses", "/student/courses"],
+          ["student.study_material", "/student/study-material"],
+          ["student.tests", "/student/tests"],
+          ["student.analysis", "/student/analysis"],
+          ["student.support", "/student/support"],
+          ["student.question_bank", "/student/question-bank"],
+          ["student.schedule", "/student/schedule"],
+          ["student.lectures", "/student/lectures"],
+          ["student.attendance", "/student/attendance"],
+          ["student.results", "/student/results"],
+          ["student.profile", "/student/profile"],
+        ].find(([permission]) => data.user.permissions?.[permission])?.[1];
+        const resourceLanding = [
+          ["resource.dashboard", "/admin"],
+          ["resource.students", "/admin/students"],
+          ["resource.results", "/admin/results"],
+          ["resource.courses", "/admin/courses"],
+          ["resource.staff", "/admin/staff"],
+          ["resource.faculty", "/admin/faculty"],
+          ["resource.gallery", "/admin/gallery"],
+          ["resource.hero_banners", "/admin/hero-banners"],
+          ["resource.duty_schedules", "/admin/duty-schedule"],
+        ].find(([permission]) => data.user.permissions?.[permission])?.[1];
+
         // Route based on role
         switch (data.user.role) {
           case "admin":
@@ -60,7 +86,7 @@ export default function LoginPage() {
             router.replace("/teacher/dashboard");
             break;
           case "student":
-            router.replace("/student/dashboard");
+            router.replace(studentLanding || resourceLanding || "/unauthorized");
             break;
           case "staff":
             router.replace("/staff/dashboard");

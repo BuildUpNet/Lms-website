@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import fs from "fs";
 import { getGallery, uploadImage, deleteImage } from "../controllers/galleryController.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
+import { permissionMiddleware } from "../middleware/permissionMiddleware.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -34,7 +35,7 @@ const upload = multer({
 const router = express.Router();
 
 router.get("/",       getGallery);                                        // public
-router.post("/",      authMiddleware, upload.single("image"), uploadImage); // admin
-router.delete("/:id", authMiddleware, deleteImage);                       // admin
+router.post("/", authMiddleware, permissionMiddleware("resource.gallery"), upload.single("image"), uploadImage);
+router.delete("/:id", authMiddleware, permissionMiddleware("resource.gallery"), deleteImage);
 
 export default router;

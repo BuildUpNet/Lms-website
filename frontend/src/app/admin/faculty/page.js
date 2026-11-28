@@ -10,7 +10,7 @@ const statusColor = {
 
 const emptyForm = {
   username: "", password: "", employee_id: "", first_name: "", last_name: "",
-  phone: "", email: "", specialization: "", joining_date: "", status: "active",
+  phone: "", email: "", joining_date: "", status: "active",
   years_experience: "",
 };
 
@@ -113,7 +113,6 @@ export default function FacultyPage() {
       last_name: teacher.last_name || "",
       phone: teacher.phone || "",
       email: teacher.email || "",
-      specialization: teacher.specialization || "",
       joining_date: teacher.joining_date?.split("T")[0] || "",
       status: teacher.status || "active",
       years_experience: teacher.years_experience == null ? "" : String(teacher.years_experience),
@@ -142,10 +141,11 @@ export default function FacultyPage() {
     const name = `${t.first_name} ${t.last_name}`.toLowerCase();
     return name.includes(search.toLowerCase()) ||
       t.employee_id?.toLowerCase().includes(search.toLowerCase()) ||
-      t.specialization?.toLowerCase().includes(search.toLowerCase()) ||
-      t.email?.toLowerCase().includes(search.toLowerCase());
+      t.email?.toLowerCase().includes(search.toLowerCase()) ||
+      t.assigned_batches?.some((batch) =>
+        `${batch.batch_name} ${batch.course_name}`.toLowerCase().includes(search.toLowerCase())
+      );
   });
-
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -162,7 +162,7 @@ export default function FacultyPage() {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
         <div className="relative">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-          <input type="text" placeholder="Search by name, employee ID, specialization..." value={search} onChange={(e) => setSearch(e.target.value)}
+          <input type="text" placeholder="Search by name, employee ID, batch, or email..." value={search} onChange={(e) => setSearch(e.target.value)}
             className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#C8102E]/10" />
         </div>
       </div>
@@ -178,7 +178,7 @@ export default function FacultyPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-[#f7f8fc] border-b border-gray-100">
-                  {["#", "Emp. ID", "Teacher", "Username", "Phone", "Email", "Specialization", "Experience", "Joining Date", "Status", "Actions"].map((h) => (
+                  {["#", "Emp. ID", "Teacher", "Username", "Phone", "Email", "Assigned Batches", "Experience", "Joining Date", "Status", "Actions"].map((h) => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-bold text-gray-500 uppercase tracking-wide whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -199,7 +199,11 @@ export default function FacultyPage() {
                     <td className="px-4 py-3.5 text-gray-500 text-xs font-mono">{t.username}</td>
                     <td className="px-4 py-3.5 text-gray-600 text-xs whitespace-nowrap">{t.phone}</td>
                     <td className="px-4 py-3.5 text-gray-600 text-xs">{t.email}</td>
-                    <td className="px-4 py-3.5 text-gray-600 text-xs max-w-[160px] truncate">{t.specialization}</td>
+                    <td className="px-4 py-3.5 text-gray-600 text-xs max-w-[220px]">
+                      {t.assigned_batches?.length
+                        ? t.assigned_batches.map((batch) => `${batch.course_name} · ${batch.batch_name}`).join(", ")
+                        : "—"}
+                    </td>
                     <td className="px-4 py-3.5 text-gray-600 text-xs whitespace-nowrap">{t.years_experience == null ? "—" : `${t.years_experience} years`}</td>
                     <td className="px-4 py-3.5 text-gray-500 text-xs whitespace-nowrap">{t.joining_date?.split("T")[0]}</td>
                     <td className="px-4 py-3.5">
@@ -299,10 +303,10 @@ export default function FacultyPage() {
                 </p>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1">Specialization</label>
-                <input type="text" placeholder="IIT-JEE & NEET Physics" value={form.specialization}
-                  onChange={(e) => setForm((p) => ({ ...p, specialization: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-[#C8102E] focus:ring-2 focus:ring-[#C8102E]/10" />
+                <p className="block text-xs font-semibold text-gray-600 mb-1">Batch Assignments</p>
+                <p className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-3 text-sm text-gray-500">
+                  Manage teacher batches in Roles &amp; Permissions → Teacher batches.
+                </p>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Status</label>
