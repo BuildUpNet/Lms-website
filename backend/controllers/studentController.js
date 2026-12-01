@@ -1,26 +1,17 @@
 import bcrypt from 'bcrypt';
-import path from 'path';
-import fs from 'fs';
-import { fileURLToPath } from 'url';
 import db from '../config/db.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname  = path.dirname(__filename);
-
-const VALID_GENDERS   = ['male', 'female', 'other'];
-const VALID_STATUSES  = ['active', 'inactive'];
+const VALID_GENDERS    = ['male', 'female', 'other'];
+const VALID_STATUSES   = ['active', 'inactive'];
 const VALID_PROGRAMMES = ['JEE', 'NEET', 'Foundation', 'Other'];
-const VALID_BOARDS    = ['CBSE', 'ICSE', 'State Board', 'Other'];
+const VALID_BOARDS     = ['CBSE', 'ICSE', 'State Board', 'Other'];
 
-const photoUrl = (filename) =>
-  filename ? `/uploads/students/${filename}` : null;
-
-const deletePhotoFile = (filename) => {
-  if (!filename) return;
-  try {
-    const filePath = path.join(__dirname, '..', 'uploads', 'students', filename);
-    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-  } catch (_) { /* non-fatal */ }
+// Convert multer memory buffer → base64 data URL, or return existing value
+const toPhotoDataUrl = (file, existing = null) => {
+  if (file && file.buffer) {
+    return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
+  }
+  return existing;
 };
 
 export const getStudents = async (req, res) => {
@@ -49,10 +40,10 @@ export const getStudents = async (req, res) => {
       values,
     );
 
-    // Attach full URL for photograph
+    // photograph column already holds the data URL (or null)
     const data = students.map((s) => ({
       ...s,
-      photograph_url: photoUrl(s.photograph),
+      photograph_url: s.photograph || null,
     }));
 
     res.status(200).json({ success: true, data });
@@ -106,7 +97,7 @@ export const createStudent = async (req, res) => {
       [username.trim(), hashedPassword, status || 'active'],
     );
 
-    const photographFilename = req.file ? req.file.filename : null;
+    const photographDataUrl = toPhotoDataUrl(req.file, null);
 
     const [studentResult] = await connection.query(
       `INSERT INTO students
@@ -133,7 +124,7 @@ export const createStudent = async (req, res) => {
         board,
         admission_date,
         status || 'active',
-        photographFilename,
+        photographDataUrl,
       ],
     );
 
@@ -146,12 +137,11 @@ export const createStudent = async (req, res) => {
         user_id: userResult.insertId,
         username: username.trim(),
         admission_number: admission_number.trim(),
-        photograph_url: photoUrl(photographFilename),
+        photograph_url: photographDataUrl,
       },
     });
   } catch (error) {
     await connection.rollback();
-    if (req.file) deletePhotoFile(req.file.filename);
     if (error.code === 'ER_DUP_ENTRY') {
       if (error.message.includes('username'))
         return res.status(400).json({ success: false, message: 'Username already exists' });
@@ -212,12 +202,8 @@ export const updateStudent = async (req, res) => {
 
     const { user_id: userId, photograph: oldPhoto } = rows[0];
 
-    // Handle photo replacement
-    let photographFilename = oldPhoto;
-    if (req.file) {
-      deletePhotoFile(oldPhoto);
-      photographFilename = req.file.filename;
-    }
+    // If a new file uploaded, use it; otherwise keep existing data URL
+    const photographDataUrl = toPhotoDataUrl(req.file, oldPhoto);
 
     if (password) {
       const hashed = await bcrypt.hash(password, 10);
@@ -259,7 +245,7 @@ export const updateStudent = async (req, res) => {
         board,
         admission_date,
         status || 'active',
-        photographFilename,
+        photographDataUrl,
         req.params.id,
       ],
     );
@@ -268,11 +254,10 @@ export const updateStudent = async (req, res) => {
     res.status(200).json({
       success: true,
       message: 'Student updated successfully',
-      data: { photograph_url: photoUrl(photographFilename) },
+      data: { photograph_url: photographDataUrl },
     });
   } catch (error) {
     await connection.rollback();
-    if (req.file) deletePhotoFile(req.file.filename);
     if (error.code === 'ER_DUP_ENTRY') {
       if (error.message.includes('username'))
         return res.status(400).json({ success: false, message: 'Username already exists' });
@@ -345,7 +330,6 @@ export const deleteStudent = async (req, res) => {
     await connection.query('DELETE FROM users WHERE id = ?', [userId]);
 
     await connection.commit();
-    deletePhotoFile(photograph);
     res.status(200).json({ success: true, message: 'Student deleted successfully' });
   } catch (error) {
     await connection.rollback();
