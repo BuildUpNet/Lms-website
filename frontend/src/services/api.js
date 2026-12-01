@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api';
 
 // Central fetch wrapper that always includes credentials for HTTP-only cookies
 const apiFetch = async (endpoint, options = {}) => {

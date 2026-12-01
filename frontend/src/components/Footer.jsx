@@ -1,5 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { 
+  FaInstagram, 
+  FaChevronRight, 
+  FaMapMarkerAlt, 
+  FaPhoneAlt, 
+  FaEnvelope 
+} from "react-icons/fa";
 
 const footerLinks = {
   "Quick Links": [
@@ -8,6 +15,7 @@ const footerLinks = {
     { label: "Courses", href: "/courses" },
     { label: "Results", href: "/results" },
     { label: "Scholarship", href: "/scholarship" },
+    { label: "Olympiad", href: "/olympiad" },
     { label: "Gallery", href: "/gallery" },
     { label: "Contact Us", href: "/contact" },
   ],
@@ -21,7 +29,7 @@ const footerLinks = {
   Programs: [
     { label: "IIT-JEE Mains & Advanced", href: "/results/iit-jee" },
     { label: "NEET (UG)", href: "/results/neet" },
-    { label: "Foundation (VIII–X)", href: "/results/class-9-10" },
+    { label: "Foundation (VI–X)", href: "/results/class-9-10" },
     { label: "All Courses", href: "/courses" },
   ],
 };
@@ -65,22 +73,16 @@ export default function Footer() {
             </p>
             {/* Social icons */}
             <div className="flex gap-3 pt-2">
-              {[
-                { label: "Instagram", path: "M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37zm1.5-4.87h.01M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2z", href: "https://www.instagram.com/lakshya.sangrur?dmpr=Y2N2YTh3bW9jOTly" },
-              ].map(({ label, path, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#C8102E] transition-colors"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d={path} />
-                  </svg>
-                </a>
-              ))}
+              <a
+                href="https://www.instagram.com/lakshya.sangrur?dmpr=Y2N2YTh3bW9jOTly"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Lakshya on Instagram"
+                title="Follow Lakshya on Instagram"
+                className="w-9 h-9 rounded-full bg-[#C8102E] text-white flex items-center justify-center hover:bg-[#a50d24] shadow-md hover:scale-110 transition-all duration-200"
+              >
+                <FaInstagram className="w-5 h-5 text-white" />
+              </a>
             </div>
           </div>
 
@@ -98,9 +100,7 @@ export default function Footer() {
                       href={href}
                       className="text-sm text-gray-400 hover:text-[#F5C518] transition-colors flex items-center gap-1.5 group"
                     >
-                      <svg className="w-3 h-3 text-[#C8102E] group-hover:translate-x-1 transition-transform" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                      </svg>
+                      <FaChevronRight className="w-2.5 h-2.5 text-[#C8102E] group-hover:translate-x-1 transition-transform" />
                       {label}
                     </Link>
                   </li>
@@ -114,11 +114,11 @@ export default function Footer() {
         <div className="mt-10 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-5">
           {[
             {
-              icon: "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z",
+              Icon: FaMapMarkerAlt,
               text: "Jindal Complex, Near Blackstone, Bus Stand Road, Mubarik Mehal Colony, Sangrur, Punjab — 148001",
             },
             {
-              icon: "M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z",
+              Icon: FaPhoneAlt,
               iconHref: "tel:+919823300034",
               phones: [
                 { label: "+91 98233-00034", href: "tel:+919823300034" },
@@ -126,30 +126,28 @@ export default function Footer() {
               ],
             },
             {
-              icon: "M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
+              Icon: FaEnvelope,
               iconHref: "mailto:admissions@lakshya.ac.in",
               text: "admissions@lakshya.ac.in",
             },
-          ].map((item, idx) => (
-            <div key={idx} className="flex items-start gap-3">
-              {/* Icon Wrapper */}
-              {item.iconHref ? (
-                <a
-                  href={item.iconHref}
-                  aria-label="Call or Email"
-                  className="w-8 h-8 rounded-full bg-[#C8102E]/20 hover:bg-[#C8102E]/40 transition-colors flex items-center justify-center flex-shrink-0 mt-0.5"
-                >
-                  <svg className="w-4 h-4 text-[#C8102E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
-                  </svg>
-                </a>
-              ) : (
-                <div className="w-8 h-8 rounded-full bg-[#C8102E]/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <svg className="w-4 h-4 text-[#C8102E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d={item.icon} />
-                  </svg>
-                </div>
-              )}
+          ].map((item, idx) => {
+            const ItemIcon = item.Icon;
+            return (
+              <div key={idx} className="flex items-start gap-3">
+                {/* Icon Wrapper */}
+                {item.iconHref ? (
+                  <a
+                    href={item.iconHref}
+                    aria-label="Call or Email"
+                    className="w-8 h-8 rounded-full bg-[#C8102E]/20 hover:bg-[#C8102E]/40 transition-colors flex items-center justify-center flex-shrink-0 mt-0.5 text-[#C8102E]"
+                  >
+                    <ItemIcon className="w-3.5 h-3.5" />
+                  </a>
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-[#C8102E]/20 flex items-center justify-center flex-shrink-0 mt-0.5 text-[#C8102E]">
+                    <ItemIcon className="w-3.5 h-3.5" />
+                  </div>
+                )}
 
               {/* Text / Links */}
               {item.phones ? (
@@ -167,7 +165,8 @@ export default function Footer() {
                 <p className="text-sm text-gray-400">{item.text}</p>
               )}
             </div>
-          ))}
+          );
+        })}
         </div>
 
       </div>

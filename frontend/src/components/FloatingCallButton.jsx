@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { FaPhoneAlt } from "react-icons/fa";
 
 const PHONE_NUMBER = "tel:+919823300034"; 
 
@@ -98,18 +99,8 @@ export default function FloatingCallButton() {
           Call us: +91 98233-00034
         </span>
 
-        {/* Phone SVG icon */}
-        <svg
-          className="w-6 h-6 text-white drop-shadow"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.62 3.38 2 2 0 0 1 3.6 1.2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.59 9.09a16 16 0 0 0 6 6l1.25-1.25a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-        </svg>
+        {/* Phone React icon */}
+        <FaPhoneAlt className="w-6 h-6 text-white drop-shadow" />
       </a>
     </>
   );

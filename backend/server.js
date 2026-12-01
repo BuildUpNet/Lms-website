@@ -13,7 +13,8 @@ import galleryRoutes from "./routes/galleryRoutes.js";
 import heroBannerRoutes from "./routes/heroBannerRoutes.js";
 import studentPortalRoutes from "./routes/studentPortalRoutes.js";
 import dutyScheduleRoutes from "./routes/dutyScheduleRoutes.js";
-import resultRoutes from "./routes/resultRoutes.js"
+import resultRoutes from "./routes/resultRoutes.js";
+import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 
 dotenv.config();
 if (!process.env.VERCEL) connectDB();
@@ -62,6 +63,10 @@ app.use("/api/results",resultRoutes);
 app.get("/", (req, res) => {
     res.send("Lakshya LMS Backend is running!");
 });
+
+// 404 & Centralized Error Handling Middleware
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const configuredPort = process.env.PORT;
 const PORT = configuredPort ? Number(configuredPort) : 5000;

@@ -7,46 +7,139 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import HeroBanner from "@/components/HeroBanner";
 import CourseCard from "@/components/CourseCard";
+import WhyChooseUsSection from "@/components/home/WhyChooseUsSection";
+import TestimonialsSection from "@/components/home/TestimonialsSection";
 import { courseAPI, teacherAPI } from "@/services/api";
+import {
+  FaStar,
+  FaCheckCircle,
+  FaRocket,
+  FaMedal,
+  FaAward,
+  FaAtom,
+  FaBookOpen,
+  FaTrophy,
+  FaChalkboardTeacher,
+  FaArrowRight,
+  FaClock,
+  FaUsers,
+  FaGraduationCap,
+  FaMapMarkerAlt,
+  FaCheck,
+  FaQuoteRight,
+  FaChevronLeft,
+  FaChevronRight,
+  FaInfoCircle,
+  FaClipboardList,
+  FaComments,
+  FaCamera,
+} from "react-icons/fa";
+import { FaUserDoctor } from "react-icons/fa6";
+import { HiLightBulb } from "react-icons/hi2";
 
 /* ─── Data ────────────────────────────────────────────────────── */
 const API_ORIGIN = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/api\/?$/, "");
 
 const categories = [
   {
-    icon: "M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z",
-    title: "IIT-JEE ",
-    count: "2000+ Students",
-    color: "bg-red-50",
+    id: "iit-jee",
+    roadmapKey: "iit-jee",
+    title: "IIT-JEE",
+    subtitle: "Mains & Advanced",
+    target: "Class 11, 12 & Droppers",
+    count: "2,000+ Enrolled",
+    badgeText: "Top Choice",
+    BadgeIcon: FaStar,
+    MainIcon: FaAtom,
+    highlights: ["IITian Faculty", "Daily DPPs", "All-India CBTs"],
+    color: "bg-red-50/50 hover:bg-white",
+    borderColor: "border-red-100 hover:border-[#C8102E]",
+    activeBorder: "border-[#C8102E] ring-2 ring-[#C8102E]/20 bg-white",
     iconBg: "bg-[#C8102E]",
+    accentColor: "text-[#C8102E]",
+    badgeBg: "bg-red-100 text-[#C8102E]",
+    dotColor: "bg-[#C8102E]",
+    glowShadow: "hover:shadow-xl hover:shadow-red-500/15",
   },
   {
-    icon: "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z",
+    id: "neet",
+    roadmapKey: "neet",
     title: "NEET (UG)",
-    count: "3200+ Students",
-    color: "bg-green-50",
-    iconBg: "bg-green-500",
+    subtitle: "Medical Entrance",
+    target: "Class 11, 12 & Repeaters",
+    count: "3,200+ Enrolled",
+    badgeText: "High Selection Rate",
+    BadgeIcon: FaCheckCircle,
+    MainIcon: FaUserDoctor,
+    highlights: ["NCERT Line-by-Line", "Daily 90 MCQs", "720-Mark OMRs"],
+    color: "bg-emerald-50/50 hover:bg-white",
+    borderColor: "border-emerald-100 hover:border-emerald-500",
+    activeBorder: "border-emerald-600 ring-2 ring-emerald-500/20 bg-white",
+    iconBg: "bg-emerald-600",
+    accentColor: "text-emerald-700",
+    badgeBg: "bg-emerald-100 text-emerald-800",
+    dotColor: "bg-emerald-500",
+    glowShadow: "hover:shadow-xl hover:shadow-emerald-500/15",
   },
   {
-    icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
-    title: "Foundation (VIII–X)",
-    count: "4100+ Students",
-    color: "bg-blue-50",
-    iconBg: "bg-blue-500",
+    id: "foundation",
+    roadmapKey: "foundation",
+    title: "Foundation",
+    subtitle: "Class VIII – X",
+    target: "Olympiad & NTSE Primers",
+    count: "4,100+ Enrolled",
+    badgeText: "Early Advantage",
+    BadgeIcon: FaRocket,
+    MainIcon: FaBookOpen,
+    highlights: ["Logic & Aptitude", "School Toppers", "Maths & Science"],
+    color: "bg-blue-50/50 hover:bg-white",
+    borderColor: "border-blue-100 hover:border-blue-500",
+    activeBorder: "border-blue-600 ring-2 ring-blue-500/20 bg-white",
+    iconBg: "bg-blue-600",
+    accentColor: "text-blue-700",
+    badgeBg: "bg-blue-100 text-blue-800",
+    dotColor: "bg-blue-500",
+    glowShadow: "hover:shadow-xl hover:shadow-blue-500/15",
   },
   {
-    icon: "M13 10V3L4 14h7v7l9-11h-7z",
+    id: "olympiad",
+    roadmapKey: "foundation",
     title: "Olympiad",
-    count: "900+ Students",
-    color: "bg-purple-50",
-    iconBg: "bg-purple-500",
+    subtitle: "National & Global",
+    target: "Classes VI to XII",
+    count: "900+ Enrolled",
+    badgeText: "Medalist Mentors",
+    BadgeIcon: FaMedal,
+    MainIcon: FaTrophy,
+    highlights: ["HOTS Question Sets", "NSO / IMO / NSEC", "Step Guidance"],
+    color: "bg-purple-50/50 hover:bg-white",
+    borderColor: "border-purple-100 hover:border-purple-500",
+    activeBorder: "border-purple-600 ring-2 ring-purple-500/20 bg-white",
+    iconBg: "bg-purple-600",
+    accentColor: "text-purple-700",
+    badgeBg: "bg-purple-100 text-purple-800",
+    dotColor: "bg-purple-500",
+    glowShadow: "hover:shadow-xl hover:shadow-purple-500/15",
   },
   {
-    icon: "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2",
-    title: "Ncert",
-    count: "1200+ Students",
-    color: "bg-orange-50",
-    iconBg: "bg-orange-500",
+    id: "ncert",
+    roadmapKey: "foundation",
+    title: "NCERT & Boards",
+    subtitle: "School Curriculum",
+    target: "Classes VI to XII",
+    count: "1,200+ Enrolled",
+    badgeText: "98%+ Board Target",
+    BadgeIcon: FaAward,
+    MainIcon: FaChalkboardTeacher,
+    highlights: ["Concept Derivations", "Answer Writing", "Chapter Notes"],
+    color: "bg-amber-50/50 hover:bg-white",
+    borderColor: "border-amber-100 hover:border-amber-500",
+    activeBorder: "border-amber-600 ring-2 ring-amber-500/20 bg-white",
+    iconBg: "bg-amber-600",
+    accentColor: "text-amber-700",
+    badgeBg: "bg-amber-100 text-amber-800",
+    dotColor: "bg-amber-500",
+    glowShadow: "hover:shadow-xl hover:shadow-amber-500/15",
   },
 ];
 
@@ -84,11 +177,11 @@ const whyUs = [
 ];
 
 const stats = [
-  { value: "19+", label: "Years of Excellence", icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" },
-  { value: "50,000+", label: "Students Enrolled", icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" },
-  { value: "1,000+", label: "IIT Selections", icon: "M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" },
-  { value: "2,500+", label: "NEET Qualifiers", icon: "M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" },
-  { value: "5+", label: "City Branches", icon: "M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z" },
+  { value: "19+", label: "Years of Excellence", Icon: FaClock },
+  { value: "50,000+", label: "Students Enrolled", Icon: FaUsers },
+  { value: "1,000+", label: "IIT Selections", Icon: FaGraduationCap },
+  { value: "2,500+", label: "NEET Qualifiers", Icon: FaUserDoctor },
+  { value: "5+", label: "City Branches", Icon: FaMapMarkerAlt },
 ];
 
 function AnimatedStatValue({ value }) {
@@ -146,14 +239,10 @@ function StarRating({ rating }) {
   return (
     <div className="flex items-center gap-0.5" aria-label={`Rating: ${rating} out of 5`}>
       {[1, 2, 3, 4, 5].map((star) => (
-        <svg
+        <FaStar
           key={star}
           className={`w-3.5 h-3.5 ${star <= Math.floor(rating) ? "text-[#F5C518]" : "text-gray-300"}`}
-          fill="currentColor"
-          viewBox="0 0 20 20"
-        >
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
+        />
       ))}
       <span className="ml-1 text-xs font-semibold text-gray-600">{rating}</span>
     </div>
@@ -180,7 +269,7 @@ const courseRoadmaps = {
     ]
   },
   "foundation": {
-    name: "Class 9–10 Foundation",
+    name: "Class 6–10 Foundation",
     steps: [
       { step: "01", title: "Mental Ability & Basics", desc: "Strengthening logical reasoning, math aptitude, and school syllabus." },
       { step: "02", title: "Olympiad Thinking", desc: "Tackling non-routine higher-order thinking (HOTS) questions for NSO/IMO." },
@@ -204,6 +293,7 @@ export default function Home() {
   const [courses, setCourses] = useState([]);
   const [coursesLoading, setCoursesLoading] = useState(true);
   const [selectedTrack, setSelectedTrack] = useState("iit-jee");
+  const [activeCategory, setActiveCategory] = useState(null);
   const [faculty, setFaculty] = useState([]);
   const [facultyLoading, setFacultyLoading] = useState(true);
 
@@ -246,37 +336,106 @@ export default function Home() {
         {/* ── 1. HERO BANNER CAROUSEL ─────────────────────── */}
         <HeroBanner />
 
-        {/* ── 3. BROWSE BY CATEGORY ───────────────────────────── */}
-        <section id="about" className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* ── 2. BROWSE BY CATEGORY ───────────────────────────── */}
+        <section id="about" className="py-20 bg-gradient-to-b from-white via-[#fcfdff] to-white relative overflow-hidden">
+          {/* Subtle decorative background glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-red-500/5 blur-[120px] pointer-events-none rounded-full" />
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center mb-12">
-              <p className="text-[#C8102E] font-semibold text-sm uppercase tracking-widest mb-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 text-[#C8102E] text-xs font-bold uppercase tracking-wider mb-3">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C8102E] animate-pulse" />
                 Explore Our Programs
-              </p>
+              </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1a1a2e] section-title-underline">
                 Browse by Category
               </h2>
-              <p className="text-gray-500 mt-4 max-w-xl mx-auto">
-                From school foundation to India's toughest competitive exams — we have a program tailored for every stage of your journey.
+              <p className="text-gray-500 mt-4 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+                From school foundation to India&apos;s toughest competitive exams — click any program below to discover our curated curriculum and step-by-step preparation roadmap.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 max-w-4xl mx-auto">
-              {categories.map(({ icon, title, count, color, iconBg }) => (
-                <Link
-                  href="#courses"
-                  key={title}
-                  className={`${color} rounded-2xl p-5 text-center card-hover group cursor-pointer`}
-                >
-                  <div className={`w-12 h-12 ${iconBg} rounded-xl flex items-center justify-center mx-auto mb-3 shadow-md group-hover:scale-110 transition-transform`}>
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-                    </svg>
+            {/* Interactive Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 max-w-7xl mx-auto">
+              {categories.map((cat) => {
+                const isSelected = activeCategory === cat.id;
+                return (
+                  <div
+                    key={cat.id}
+                    onClick={() => {
+                      setActiveCategory(cat.id);
+                      setSelectedTrack(cat.roadmapKey);
+                      const el = document.getElementById("roadmap-section");
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className={`group relative rounded-3xl p-5 border text-left cursor-pointer transition-all duration-300 flex flex-col justify-between hover:-translate-y-2 ${cat.glowShadow} ${isSelected
+                      ? cat.activeBorder
+                      : `${cat.color} ${cat.borderColor}`
+                      }`}
+                  >
+                    {/* Top row: Badge */}
+                    <div className="flex items-center justify-between mb-4">
+                      <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-md ${cat.badgeBg}`}>
+                        <cat.BadgeIcon className="w-2.5 h-2.5" />
+                        {cat.badgeText}
+                      </span>
+                      {isSelected && (
+                        <span className="flex h-2 w-2 rounded-full bg-[#C8102E] ring-4 ring-red-100 animate-pulse" />
+                      )}
+                    </div>
+
+                    {/* Middle: Icon & Titles */}
+                    <div>
+                      <div
+                        className={`w-12 h-12 ${cat.iconBg} rounded-2xl flex items-center justify-center mb-3.5 shadow-md shadow-gray-200 group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-300`}
+                      >
+                        <cat.MainIcon className="w-6 h-6 text-white" />
+                      </div>
+
+                      <h3 className="font-extrabold text-[#1a1a2e] text-base group-hover:text-[#C8102E] transition-colors leading-tight">
+                        {cat.title}
+                      </h3>
+                      <p className="text-xs font-semibold text-gray-500 mt-0.5">
+                        {cat.subtitle}
+                      </p>
+                      <p className="text-[11px] text-gray-400 mt-1 line-clamp-1">
+                        {cat.target}
+                      </p>
+
+                      {/* Micro Key Highlights */}
+                      <div className="mt-3.5 pt-3 border-t border-gray-100 space-y-1">
+                        {cat.highlights.map((hl) => (
+                          <div key={hl} className="flex items-center gap-1.5 text-[11px] text-gray-600">
+                            <span className={`w-1 h-1 rounded-full ${cat.dotColor}`} />
+                            <span className="line-clamp-1">{hl}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Bottom: Student Count & Action Link */}
+                    <div className="mt-5 pt-3 border-t border-gray-100 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500">
+                        <span className={`w-1.5 h-1.5 rounded-full ${cat.dotColor} animate-pulse`} />
+                        {cat.count}
+                      </span>
+
+                      <span className={`text-xs font-bold inline-flex items-center gap-1.5 ${cat.accentColor} group-hover:translate-x-1 transition-transform`}>
+                        View Track
+                        <FaArrowRight className="w-2.5 h-2.5" />
+                      </span>
+                    </div>
                   </div>
-                  <p className="font-bold text-[#1a1a2e] text-sm leading-tight">{title}</p>
-                  <p className="text-xs text-gray-500 mt-1">{count}</p>
-                </Link>
-              ))}
+                );
+              })}
+            </div>
+
+            {/* Quick interactive note */}
+            <div className="mt-8 text-center">
+              <p className="text-xs text-gray-400 flex items-center justify-center gap-1.5">
+                <FaInfoCircle className="w-4 h-4 text-[#C8102E] shrink-0" />
+                Click any category above to synchronize and view the matching 4-step preparation roadmap below.
+              </p>
             </div>
           </div>
         </section>
@@ -285,7 +444,7 @@ export default function Home() {
         {(() => {
           const currentRoadmap = courseRoadmaps[selectedTrack] || courseRoadmaps["iit-jee"];
           return (
-            <section className="py-10 bg-[#f7f8fc] border-y border-gray-100">
+            <section id="roadmap-section" className="py-10 bg-[#f7f8fc] border-y border-gray-100 scroll-mt-20">
               <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Compact Header */}
                 <div className="text-center mb-6">
@@ -307,37 +466,163 @@ export default function Home() {
                       key={key}
                       type="button"
                       onClick={() => setSelectedTrack(key)}
-                      className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                        selectedTrack === key
-                          ? "bg-[#C8102E] text-white shadow-sm"
-                          : "bg-white text-gray-700 border border-gray-200 hover:border-[#C8102E] hover:text-[#C8102E]"
-                      }`}
+                      className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${selectedTrack === key
+                        ? "bg-[#C8102E] text-white shadow-sm"
+                        : "bg-white text-gray-700 border border-gray-200 hover:border-[#C8102E] hover:text-[#C8102E]"
+                        }`}
                     >
                       {val.name}
                     </button>
                   ))}
                 </div>
 
-                {/* 4 Minimal Step Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                  {currentRoadmap.steps.map((st) => (
-                    <div
-                      key={st.step}
-                      className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-100 shadow-sm hover:shadow-md hover:border-[#C8102E]/30 transition-all flex flex-col justify-between"
-                    >
-                      <div>
-                        <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-red-50 text-[#C8102E] inline-block mb-2.5">
-                          Step {st.step}
-                        </span>
-                        <h3 className="font-extrabold text-[#1a1a2e] text-sm">
-                          {st.title}
-                        </h3>
-                        <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                          {st.desc}
-                        </p>
-                      </div>
+                {/* 4 Steps Infographic Timeline with Concentric Circles (Inspired by 4 Steps UI Design) */}
+                <div className="relative mt-14 mb-8">
+                  {/* Desktop Horizontal Connecting Line running behind the centers of the circles */}
+                  <div className="hidden lg:block absolute top-[72px] left-[12%] right-[12%] h-[3px] pointer-events-none z-0">
+                    <div className="relative w-full h-full bg-gradient-to-r from-amber-300 via-orange-300 via-sky-300 to-red-400 opacity-70">
+                      {/* Intermediate node connector dots */}
+                      <span className="absolute left-[33.3%] top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-orange-500 shadow-sm" />
+                      <span className="absolute left-[66.6%] top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-sky-500 shadow-sm" />
                     </div>
-                  ))}
+                  </div>
+
+                  {/* 4 Circle Step Nodes */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 relative z-10">
+                    {currentRoadmap.steps.map((st, idx) => {
+                      const stepThemes = [
+                        {
+                          color: "#D97706",
+                          text: "text-amber-600",
+                          lightBg: "bg-amber-50",
+                          badgeText: "text-amber-700",
+                          phase: "Phase 01 • Concept Mastery",
+                          stroke: "#D97706",
+                        },
+                        {
+                          color: "#EA580C",
+                          text: "text-orange-600",
+                          lightBg: "bg-orange-50",
+                          badgeText: "text-orange-700",
+                          phase: "Phase 02 • Daily Rigor",
+                          stroke: "#EA580C",
+                        },
+                        {
+                          color: "#0284C7",
+                          text: "text-sky-600",
+                          lightBg: "bg-sky-50",
+                          badgeText: "text-sky-700",
+                          phase: "Phase 03 • National CBTs",
+                          stroke: "#0284C7",
+                        },
+                        {
+                          color: "#C8102E",
+                          text: "text-[#C8102E]",
+                          lightBg: "bg-red-50",
+                          badgeText: "text-[#C8102E]",
+                          phase: "Phase 04 • AIR Rank Booster",
+                          stroke: "#C8102E",
+                        },
+                      ];
+                      const theme = stepThemes[idx % stepThemes.length];
+
+                      return (
+                        <div
+                          key={st.step}
+                          className="group flex flex-col items-center text-center cursor-pointer transition-transform duration-300 hover:-translate-y-2"
+                        >
+                          {/* Concentric Double Outline Circle Node with Spacing Gap */}
+                          <div className="relative w-36 h-36 flex items-center justify-center mb-5">
+
+                            {/* Outer Outline 1: Dashed Rotating Border (Spins smoothly on hover) */}
+                            <div
+                              className="absolute inset-0 rounded-full border-2 border-dashed transition-all duration-700 group-hover:animate-spin-slow pointer-events-none"
+                              style={{ borderColor: `${theme.color}55`, transformOrigin: "center center" }}
+                            />
+
+                            {/* Outer Outline 2: Color-Filling Circular SVG Ring with Gap */}
+                            <svg
+                              className="roadmap-step-circle-svg absolute inset-0 w-full h-full -rotate-90 pointer-events-none"
+                              viewBox="0 0 144 144"
+                            >
+                              {/* Background subtle guide track */}
+                              <circle
+                                cx="72"
+                                cy="72"
+                                r="64"
+                                stroke="#f1f5f9"
+                                strokeWidth="4"
+                                fill="none"
+                              />
+                              {/* Animated color fill progress ring (fills 360deg on hover) */}
+                              <circle
+                                cx="72"
+                                cy="72"
+                                r="64"
+                                stroke={theme.stroke}
+                                strokeWidth="4"
+                                className="step-fill-circle"
+                                strokeLinecap="round"
+                                fill="none"
+                              />
+                            </svg>
+
+                            {/* Spacing Gap naturally exists between r=64 (outer ring) and the inner 96px circle */}
+
+                            {/* Inner Circle: Solid Ring & Step Number */}
+                            <div
+                              className="relative z-10 w-24 h-24 rounded-full bg-white flex flex-col items-center justify-center transition-all duration-300 group-hover:scale-105"
+                              style={{
+                                borderWidth: "3.5px",
+                                borderStyle: "solid",
+                                borderColor: theme.color,
+                                boxShadow: "0 8px 24px -4px rgba(0, 0, 0, 0.08)",
+                              }}
+                            >
+                              <span
+                                className="text-2xl font-black leading-none tracking-tight transition-colors"
+                                style={{ color: theme.color }}
+                              >
+                                {st.step}
+                              </span>
+                              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 group-hover:text-gray-700 transition-colors mt-1">
+                                STEP
+                              </span>
+                            </div>
+
+                            {/* Soft glowing backlight on hover */}
+                            <div
+                              className="absolute inset-4 rounded-full opacity-0 blur-lg transition-opacity duration-300 group-hover:opacity-25 pointer-events-none"
+                              style={{ backgroundColor: theme.color }}
+                            />
+
+                            {/* Connector node for small screens */}
+                            <span
+                              className="lg:hidden absolute -bottom-3 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full border-2 bg-white"
+                              style={{ borderColor: theme.color }}
+                            />
+                          </div>
+
+                          {/* Phase Badge */}
+                          <span className={`inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${theme.lightBg} ${theme.badgeText} mb-2 transition-transform duration-300 group-hover:scale-105`}>
+                            {theme.phase}
+                          </span>
+
+                          {/* Step Title */}
+                          <h3
+                            className="font-extrabold text-[#1a1a2e] text-base transition-colors px-2 leading-snug group-hover:text-[#C8102E]"
+                          >
+                            {st.title}
+                          </h3>
+
+                          {/* Step Description */}
+                          <p className="text-xs text-gray-500 mt-1.5 leading-relaxed max-w-[240px] mx-auto px-2">
+                            {st.desc}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
               </div>
@@ -367,21 +652,19 @@ export default function Home() {
               </div>
             ) : courses.length === 0 ? (
               <div className="text-center py-16">
-                <svg className="w-12 h-12 text-gray-200 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
+                <FaBookOpen className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-400 text-sm font-medium">No courses available yet.</p>
                 <p className="text-gray-300 text-xs mt-1">Check back soon or contact us for more info.</p>
               </div>
             ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {courses.slice(0, 3).map((c) => {
-                const bookIcon = "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253";
-                return (
-                  <CourseCard key={c.id} course={c} />
-                );
-              })}
-            </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {courses.slice(0, 3).map((c) => {
+                  const bookIcon = "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253";
+                  return (
+                    <CourseCard key={c.id} course={c} />
+                  );
+                })}
+              </div>
             )}
             <div className="text-center mt-10">
               <Link
@@ -389,53 +672,14 @@ export default function Home() {
                 className="inline-flex items-center gap-2 px-7 py-3 border-2 border-[#C8102E] text-[#C8102E] font-bold rounded-full hover:bg-[#C8102E] hover:text-white transition-all duration-200"
               >
                 View All Courses
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
+                <FaArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
         </section>
 
-        {/* ── 6. WHY CHOOSE US ────────────────────────────────── */}
-        <section id="results" className="py-20 bg-[#f7f8fc]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <p className="text-[#C8102E] font-semibold text-sm uppercase tracking-widest mb-2">
-                Our Strengths
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1a1a2e] section-title-underline">
-                Why Choose Lakshya?
-              </h2>
-              <p className="text-gray-500 mt-4 max-w-xl mx-auto">
-                Thousands of top rankers chose Lakshya. Here's why we consistently outperform the competition.
-              </p>
-            </div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {whyUs.map(({ icon, title, desc }) => (
-                <div
-                  key={title}
-                  className="bg-white rounded-2xl p-6 shadow-sm card-hover group border border-transparent hover:border-[#C8102E]/20"
-                >
-                  <div className="w-12 h-12 bg-[#C8102E]/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-[#C8102E] transition-colors">
-                    <svg
-                      className="w-6 h-6 text-[#C8102E] group-hover:text-white transition-colors"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                      strokeWidth={1.8}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-                    </svg>
-                  </div>
-                  <h3 className="font-bold text-[#1a1a2e] text-base mb-2">{title}</h3>
-                  <p className="text-sm text-gray-500 leading-relaxed">{desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* ── 6. WHY CHOOSE US (INTERACTIVE BENTO GRID) ────────────────────────────────── */}
+        <WhyChooseUsSection />
 
         {/* ── 7. MEET OUR FACULTY ─────────────────────────────── */}
         <section id="faculty" className="py-20 bg-white">
@@ -461,72 +705,70 @@ export default function Home() {
                 aria-label="Meet Our Faculty"
                 tabIndex={0}
               >
-              {faculty.length > 0 ? (
-                <div
-                  className="faculty-carousel-track"
-                  style={{ animationDuration: `${faculty.length * 9}s` }}
-                >
-                  {[0, 1].map((copy) => (
-                    <div
-                      key={`faculty-set-${copy}`}
-                      className="flex shrink-0 items-stretch gap-6 pr-6"
-                      aria-hidden={copy === 1}
-                    >
-                      {faculty.map((teacher) => {
-                        const name = [teacher.first_name, teacher.last_name].filter(Boolean).join(" ");
-                        const image = teacher.profile_image
-                          ? (/^https?:\/\//i.test(teacher.profile_image)
-                            ? teacher.profile_image
-                            : `${API_ORIGIN}${teacher.profile_image}`)
-                          : null;
+                {faculty.length > 0 ? (
+                  <div
+                    className="faculty-carousel-track"
+                    style={{ animationDuration: `${faculty.length * 9}s` }}
+                  >
+                    {[0, 1].map((copy) => (
+                      <div
+                        key={`faculty-set-${copy}`}
+                        className="flex shrink-0 items-stretch gap-6 pr-6"
+                        aria-hidden={copy === 1}
+                      >
+                        {faculty.map((teacher) => {
+                          const name = [teacher.first_name, teacher.last_name].filter(Boolean).join(" ");
+                          const image = teacher.profile_image
+                            ? (/^https?:\/\//i.test(teacher.profile_image)
+                              ? teacher.profile_image
+                              : `${API_ORIGIN}${teacher.profile_image}`)
+                            : null;
 
-                        return (
-                          <div
-                            key={`${teacher.id}-${copy}`}
-                            className="w-72 max-w-[82vw] shrink-0 overflow-hidden rounded-2xl border border-white bg-white text-center shadow-[0_10px_28px_rgba(26,26,46,0.10)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(26,26,46,0.16)] group"
-                          >
-                            <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
-                              {image ? (
-                                <Image
-                                  src={image}
-                                  alt={name}
-                                  fill
-                                  sizes="(min-width: 1024px) 280px, 82vw"
-                                  unoptimized
-                                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                              ) : (
-                                <span className="text-4xl font-extrabold text-[#C8102E]/50" aria-hidden="true">
-                                  {name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2)}
-                                </span>
-                              )}
-                              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#1a1a2e]/20 to-transparent" />
+                          return (
+                            <div
+                              key={`${teacher.id}-${copy}`}
+                              className="w-72 max-w-[82vw] shrink-0 overflow-hidden rounded-2xl border border-white bg-white text-center shadow-[0_10px_28px_rgba(26,26,46,0.10)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(26,26,46,0.16)] group"
+                            >
+                              <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
+                                {image ? (
+                                  <Image
+                                    src={image}
+                                    alt={name}
+                                    fill
+                                    sizes="(min-width: 1024px) 280px, 82vw"
+                                    unoptimized
+                                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                                  />
+                                ) : (
+                                  <span className="text-4xl font-extrabold text-[#C8102E]/50" aria-hidden="true">
+                                    {name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2)}
+                                  </span>
+                                )}
+                                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#1a1a2e]/20 to-transparent" />
+                              </div>
+                              <div className="px-5 pb-6 pt-4">
+                                <h3 className="font-bold text-[#1a1a2e] text-base">{name}</h3>
+                                {teacher.specialization && (
+                                  <p className="mt-1 text-xs font-semibold text-[#C8102E]">{teacher.specialization}</p>
+                                )}
+                                {teacher.years_experience != null && (
+                                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-gray-700">
+                                    <FaClock className="w-3 h-3 text-[#C8102E] shrink-0" aria-hidden="true" />
+                                    {teacher.years_experience} {Number(teacher.years_experience) === 1 ? "year" : "years"} Experience
+                                  </div>
+                                )}
+                              </div>
                             </div>
-                            <div className="px-5 pb-6 pt-4">
-                              <h3 className="font-bold text-[#1a1a2e] text-base">{name}</h3>
-                              {teacher.specialization && (
-                                <p className="mt-1 text-xs font-semibold text-[#C8102E]">{teacher.specialization}</p>
-                              )}
-                              {teacher.years_experience != null && (
-                                <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-semibold text-gray-700">
-                                  <svg className="w-3 h-3 text-[#C8102E]" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                                  </svg>
-                                  {teacher.years_experience} {Number(teacher.years_experience) === 1 ? "year" : "years"} Experience
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="py-10 text-center text-sm text-gray-500">
-                  {facultyLoading ? "Loading faculty..." : "Faculty profiles will be displayed here soon."}
-                </p>
-              )}
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="py-10 text-center text-sm text-gray-500">
+                    {facultyLoading ? "Loading faculty..." : "Faculty profiles will be displayed here soon."}
+                  </p>
+                )}
                 <span className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-gradient-to-r from-[#f7f8fc] to-transparent sm:w-8" />
                 <span className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-[#f7f8fc] to-transparent sm:w-8" />
               </div>
@@ -534,97 +776,54 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── 7.5. STATS ──────────────────────────────────────── */}
-        <section className="py-16 bg-[#1a1a2e] relative overflow-hidden">
-          {/* Decorative blobs */}
-          <div className="absolute top-0 left-0 w-64 h-64 rounded-full bg-[#C8102E]/10 -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-64 h-64 rounded-full bg-[#F5C518]/5 translate-x-1/2 translate-y-1/2 blur-3xl" />
+        {/* ── 7. TESTIMONIALS ─────────────────────────────────── */}
+        <TestimonialsSection />
 
-          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* ── 8. STATS (BY THE NUMBERS) ────────────────────── */}
+        <section className="py-14 bg-gradient-to-r from-[#111322] via-[#1c0f1c] to-[#0f1424] relative overflow-hidden border-y border-white/10">
+          {/* Luminous ambient background glows */}
+          <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[480px] h-[220px] bg-[#C8102E]/20 blur-[120px] pointer-events-none rounded-full" />
+          <div className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[420px] h-[200px] bg-[#F5C518]/15 blur-[120px] pointer-events-none rounded-full" />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
             {/* Heading */}
             <div className="text-center mb-10">
-              <p className="text-[#F5C518] font-semibold text-sm uppercase tracking-widest mb-2">By the Numbers</p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-                Lakshya's Impact Across India
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[#F5C518] text-xs font-bold uppercase tracking-widest mb-2.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F5C518] animate-pulse" />
+                By the Numbers
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                Lakshya&apos;s Impact Across India
               </h2>
+              <p className="text-xs sm:text-sm text-gray-300 mt-2 max-w-xl mx-auto">
+                Transforming ambitions into top national ranks with unmatched consistency and academic excellence.
+              </p>
             </div>
 
             {/* Stats grid */}
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              {stats.map(({ value, label, icon }) => (
+              {stats.map(({ value, label, Icon }) => (
                 <div
                   key={label}
-                  className="group flex flex-col items-center text-center bg-white/5 border border-white/10 rounded-2xl px-4 py-7 hover:bg-white/10 hover:border-[#C8102E]/50 transition-all duration-300"
+                  className="group relative flex flex-col items-center text-center bg-gradient-to-b from-white/[0.08] to-white/[0.02] backdrop-blur-md border border-white/10 rounded-2xl px-4 py-7 transition-all duration-300 hover:border-[#F5C518]/60 hover:bg-white/[0.12] hover:-translate-y-2 hover:shadow-2xl hover:shadow-[#C8102E]/25"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[#C8102E]/20 group-hover:bg-[#C8102E] flex items-center justify-center mb-4 transition-colors">
-                    <svg className="w-5 h-5 text-[#C8102E] group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-                    </svg>
-                  </div>
-                  <p className="text-3xl font-extrabold text-[#F5C518] leading-none"><AnimatedStatValue value={value} /></p>
-                  <p className="text-xs text-gray-400 mt-2 font-medium leading-tight">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+                  {/* Top glowing accent line on hover */}
+                  <div className="absolute top-0 inset-x-6 h-[2px] bg-gradient-to-r from-transparent via-[#C8102E] to-transparent opacity-0 group-hover:opacity-100 group-hover:via-[#F5C518] transition-all duration-500 rounded-t-2xl" />
 
-        {/* ── 8. TESTIMONIALS ─────────────────────────────────── */}
-        <section className="py-20 bg-[#f7f8fc]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <p className="text-[#C8102E] font-semibold text-sm uppercase tracking-widest mb-2">
-                Success Stories
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1a1a2e] section-title-underline">
-                What Our Students Say
-              </h2>
-            </div>
+                  {/* Vibrant Icon badge */}
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#C8102E] to-[#881337] text-white flex items-center justify-center mb-4 shadow-lg shadow-red-900/40 group-hover:from-[#F5C518] group-hover:to-amber-500 group-hover:text-[#1a1a2e] group-hover:shadow-amber-500/30 group-hover:scale-110 transition-all duration-300">
+                    <Icon className="w-5 h-5 transition-transform duration-300 group-hover:scale-105" />
+                  </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                {
-                  name: "Arjun Mehta",
-                  rank: "AIR 243 — IIT-JEE Advanced",
-                  quote:
-                    "Lakshya's structured approach and dedicated faculty changed everything for me. The daily practice problems and mock tests were exactly what I needed to crack JEE Advanced.",
-                  initials: "AM",
-                  color: "bg-[#C8102E]",
-                },
-                {
-                  name: "Sneha Patel",
-                  rank: "AIR 115 — NEET UG",
-                  quote:
-                    "The biology faculty at Lakshya is phenomenal. NCERT-focused teaching and MCQ banks helped me score 715/720 in NEET. Forever grateful to my mentors here.",
-                  initials: "SP",
-                  color: "bg-green-600",
-                },
-                {
-                  name: "Rahul Singh",
-                  rank: "AIR 512 — IIT-JEE Mains",
-                  quote:
-                    "I joined Lakshya in Class 11 and it was the best decision of my life. The doubt resolution sessions and personal mentoring kept me on track throughout.",
-                  initials: "RS",
-                  color: "bg-[#1a1a2e]",
-                },
-              ].map(({ name, rank, quote, initials, color }) => (
-                <div key={name} className="bg-white rounded-2xl p-6 shadow-sm card-hover border border-gray-100 relative">
-                  <svg className="w-8 h-8 text-[#C8102E]/15 absolute top-4 right-4" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                  </svg>
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-11 h-11 ${color} rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0`}>
-                      {initials}
-                    </div>
-                    <div>
-                      <p className="font-bold text-[#1a1a2e] text-sm">{name}</p>
-                      <p className="text-xs text-[#C8102E] font-semibold">{rank}</p>
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-600 leading-relaxed italic">&ldquo;{quote}&rdquo;</p>
-                  <div className="mt-3">
-                    <StarRating rating={5} />
-                  </div>
+                  {/* Stat Value */}
+                  <p className="text-3xl font-extrabold text-[#F5C518] leading-none group-hover:text-white transition-colors duration-300">
+                    <AnimatedStatValue value={value} />
+                  </p>
+
+                  {/* Label */}
+                  <p className="text-xs text-gray-300 mt-2 font-medium leading-tight group-hover:text-amber-200 transition-colors duration-300">
+                    {label}
+                  </p>
                 </div>
               ))}
             </div>
@@ -636,9 +835,7 @@ export default function Home() {
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, #F5C518 0%, transparent 50%), radial-gradient(circle at 80% 20%, #fff 0%, transparent 40%)" }} />
           <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 text-white text-sm font-semibold rounded-full border border-white/20 mb-6">
-              <svg className="w-4 h-4 text-[#F5C518]" fill="currentColor" viewBox="0 0 20 20">
-                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-              </svg>
+              <FaStar className="w-4 h-4 text-[#F5C518]" />
               Trusted by 50,000+ Students
             </div>
 

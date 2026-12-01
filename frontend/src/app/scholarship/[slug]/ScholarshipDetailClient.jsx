@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { FaAward, FaCheck, FaChevronRight, FaChevronDown } from "react-icons/fa";
 
 const scholarshipData = {
   ltse: {
@@ -236,13 +237,9 @@ export default function ScholarshipDetailClient({ slug }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
               <Link href="/" className="text-gray-500 hover:text-[#C8102E] transition-colors font-medium">Home</Link>
-              <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <FaChevronRight className="w-2.5 h-2.5 text-gray-400" />
               <Link href="/scholarship" className="text-gray-500 hover:text-[#C8102E] transition-colors font-medium">Scholarship</Link>
-              <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <FaChevronRight className="w-2.5 h-2.5 text-gray-400" />
               <span className="text-[#C8102E] font-semibold">{exam.title}</span>
             </nav>
             <Link
@@ -250,9 +247,7 @@ export default function ScholarshipDetailClient({ slug }) {
               className="text-xs font-semibold text-[#C8102E] hover:underline flex items-center gap-1"
             >
               <span>Other Exams</span>
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <FaChevronRight className="w-2.5 h-2.5" />
             </Link>
           </div>
         </section>
@@ -263,7 +258,7 @@ export default function ScholarshipDetailClient({ slug }) {
           <div className="max-w-7xl mx-auto relative z-10 grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold uppercase tracking-wider text-[#F5C518] mb-4">
-                <span>★</span> {exam.badge}
+                <FaAward className="w-3.5 h-3.5 text-[#F5C518] shrink-0" /> {exam.badge}
               </div>
               <h1 className="text-3xl sm:text-5xl font-black leading-tight">
                 {exam.title}
@@ -346,7 +341,7 @@ export default function ScholarshipDetailClient({ slug }) {
               {exam.eligibility.map((item, idx) => (
                 <div key={idx} className="flex items-start gap-3 p-4 bg-[#f7f8fc] rounded-2xl border border-gray-100">
                   <div className="w-6 h-6 rounded-full bg-[#C8102E]/10 text-[#C8102E] flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
-                    ✓
+                    <FaCheck className="w-3 h-3 text-[#C8102E]" />
                   </div>
                   <p className="text-xs sm:text-sm text-gray-700 font-medium leading-relaxed">{item}</p>
                 </div>
@@ -466,7 +461,7 @@ export default function ScholarshipDetailClient({ slug }) {
               {formSubmitted ? (
                 <div className="text-center py-8">
                   <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-black">
-                    ✓
+                    <FaCheck className="w-8 h-8 text-emerald-600" />
                   </div>
                   <h3 className="text-2xl font-black text-[#1a1a2e]">Registration Successful!</h3>
                   <p className="text-sm text-gray-600 mt-2 max-w-md mx-auto">
@@ -617,17 +612,11 @@ export default function ScholarshipDetailClient({ slug }) {
                   className="w-full text-left p-5 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1a1a2e] hover:text-[#C8102E] transition-colors"
                 >
                   <span>{faq.q}</span>
-                  <svg
-                    className={`w-5 h-5 flex-shrink-0 text-gray-400 transition-transform duration-200 ${
+                  <FaChevronDown
+                    className={`w-4 h-4 flex-shrink-0 text-gray-400 transition-transform duration-200 ${
                       openFaq === idx ? "rotate-180 text-[#C8102E]" : ""
                     }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  />
                 </button>
                 {openFaq === idx && (
                   <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-50">

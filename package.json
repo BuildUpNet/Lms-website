@@ -1,0 +1,26 @@
+{
+  "name": "lakshya-lms-platform",
+  "version": "1.0.0",
+  "description": "Lakshya Institute LMS Platform - Enterprise Grade Coaching & Learning Management System",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "start:backend": "npm --prefix backend start",
+    "start:frontend": "npm --prefix frontend start",
+    "install:all": "npm install && npm --prefix frontend install && npm --prefix backend install",
+    "lint": "npm --prefix frontend run lint"
+  },
+  "keywords": [
+    "lms",
+    "nextjs",
+    "express",
+    "mysql",
+    "education",
+    "iit-jee",
+    "neet"
+  ],
+  "author": "Lakshya Institute",
+  "license": "ISC"
+}

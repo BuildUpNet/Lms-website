@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { FaAward, FaChevronRight, FaCheckCircle, FaArrowRight, FaChevronDown } from "react-icons/fa";
 
 const scholarshipExams = [
   {
@@ -92,9 +93,7 @@ export default function ScholarshipMainPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
               <Link href="/" className="text-gray-500 hover:text-[#C8102E] transition-colors font-medium">Home</Link>
-              <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <FaChevronRight className="w-2.5 h-2.5 text-gray-400" />
               <span className="text-[#C8102E] font-semibold">Scholarship</span>
             </nav>
             <span className="text-xs font-bold text-gray-400 uppercase tracking-wider hidden sm:inline-block">
@@ -110,7 +109,7 @@ export default function ScholarshipMainPage() {
 
           <div className="max-w-5xl mx-auto text-center relative z-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-extrabold text-[#F5C518] uppercase tracking-wider mb-6">
-              <span>★</span> ₹5 Crore+ Scholarship Pool & Awards
+              <FaAward className="w-3.5 h-3.5 text-[#F5C518] shrink-0" /> ₹5 Crore+ Scholarship Pool & Awards
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight">
@@ -212,9 +211,7 @@ export default function ScholarshipMainPage() {
                       <p className="text-xs font-extrabold text-gray-500 uppercase tracking-wider">Exam Highlights</p>
                       {exam.highlights.map((h, i) => (
                         <div key={i} className="flex items-start gap-2.5 text-xs text-gray-700 font-medium">
-                          <svg className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                          </svg>
+                          <FaCheckCircle className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
                           <span>{h}</span>
                         </div>
                       ))}
@@ -229,9 +226,7 @@ export default function ScholarshipMainPage() {
                     className="w-full py-3.5 px-4 bg-[#1a1a2e] group-hover:bg-[#C8102E] text-white font-black text-sm rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 shadow-md"
                   >
                     <span>View Exam Pattern & Register</span>
-                    <svg className="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
+                    <FaArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </div>
               </div>
@@ -303,17 +298,11 @@ export default function ScholarshipMainPage() {
                   className="w-full text-left p-5 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1a1a2e] hover:text-[#C8102E] transition-colors"
                 >
                   <span>{faq.q}</span>
-                  <svg
-                    className={`w-5 h-5 flex-shrink-0 text-gray-400 transition-transform duration-200 ${
+                  <FaChevronDown
+                    className={`w-4 h-4 flex-shrink-0 text-gray-400 transition-transform duration-200 ${
                       openFaq === idx ? "rotate-180 text-[#C8102E]" : ""
                     }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2}
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
+                  />
                 </button>
                 {openFaq === idx && (
                   <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-50">
