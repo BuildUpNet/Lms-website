@@ -29,6 +29,15 @@ body {
   font-family: var(--font-geist-sans, 'Arial', Helvetica, sans-serif);
 }
 
+/* Universal Single Font Enforcement */
+*, *::before, *::after {
+  font-family: inherit;
+}
+
+html, body, button, input, select, textarea, optgroup {
+  font-family: var(--font-geist-sans, 'Arial', Helvetica, sans-serif);
+}
+
 /* Smooth scroll */
 html {
   scroll-behavior: smooth;
@@ -56,6 +65,100 @@ html {
 .border-brand-red { border-color: var(--lakshya-red); }
 .border-brand-yellow { border-color: var(--lakshya-yellow); }
 
+/* ── Industry Standard Button System (Centralized & Reusable) ── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--lakshya-red);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.75rem 1.75rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(200, 16, 46, 0.2);
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background-color: var(--lakshya-red-dark);
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.35);
+  transform: translateY(-1px);
+}
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--lakshya-yellow);
+  color: #1a1a2e;
+  font-weight: 800;
+  border-radius: 9999px;
+  padding: 0.85rem 2rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(245, 197, 24, 0.35);
+  cursor: pointer;
+}
+.btn-gold:hover {
+  background-color: #facc15;
+  box-shadow: 0 6px 20px rgba(245, 197, 24, 0.45);
+  transform: translateY(-2px);
+}
+.btn-gold:active {
+  transform: scale(0.97);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: var(--lakshya-red);
+  border: 2px solid var(--lakshya-red);
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.7rem 1.75rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+.btn-outline:hover {
+  background-color: var(--lakshya-red);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.25);
+  transform: translateY(-1px);
+}
+.btn-outline:active {
+  transform: scale(0.97);
+}
+
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--lakshya-navy);
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.65rem 1.5rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+.btn-dark:hover {
+  background-color: var(--lakshya-red);
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.3);
+  transform: translateY(-1px);
+}
+.btn-dark:active {
+  transform: scale(0.97);
+}
+
 /* Hero gradient */
 .hero-gradient {
   background: linear-gradient(135deg, #fff8f8 0%, #fff9e6 50%, #f0f4ff 100%);
@@ -68,6 +171,34 @@ html {
 .card-hover:hover {
   transform: translateY(-6px);
   box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+
+/* ── Apple-grade Bento Card Smooth Hover Effect ── */
+.bento-card {
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 450ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 400ms cubic-bezier(0.16, 1, 0.3, 1),
+              background 400ms ease;
+  will-change: transform, box-shadow;
+}
+
+.bento-card:hover {
+  transform: translateY(-8px) scale(1.008);
+  box-shadow: 0 24px 50px -12px rgba(26, 26, 46, 0.14),
+              0 0 0 1.5px rgba(185, 28, 28, 0.22);
+}
+
+.bento-card-dark {
+  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 450ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, box-shadow;
+}
+
+.bento-card-dark:hover {
+  transform: translateY(-8px) scale(1.008);
+  box-shadow: 0 24px 50px -12px rgba(185, 28, 28, 0.32),
+              0 0 0 1.5px rgba(248, 113, 113, 0.45);
 }
 
 /* Section title underline */
@@ -179,6 +310,31 @@ html {
   background: linear-gradient(90deg, var(--lakshya-red), var(--lakshya-yellow));
   height: 4px;
   border-radius: 2px;
+}
+
+/* Roadmap Circular Step Animations */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 10s linear infinite;
+}
+
+/* Circular Step Outline Color Fill on Hover */
+.roadmap-step-circle-svg .step-fill-circle {
+  stroke-dasharray: 402;
+  stroke-dashoffset: 320;
+  transition: stroke-dashoffset 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.group:hover .roadmap-step-circle-svg .step-fill-circle {
+  stroke-dashoffset: 0 !important;
 }
 
 /* ── WhatsApp floating button ───────────────────────────────── */

@@ -6,8 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseCard from "@/components/CourseCard";
 import { courseAPI } from "@/services/api";
-
-const bookIcon = "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253";
+import { FaChevronRight, FaSearch, FaBookOpen } from "react-icons/fa";
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState([]);
@@ -51,9 +50,7 @@ export default function CoursesPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
               <Link href="/" className="text-gray-500 hover:text-[#C8102E] transition-colors font-medium">Home</Link>
-              <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <FaChevronRight className="w-2.5 h-2.5 text-gray-400" />
               <span className="text-[#C8102E] font-semibold">Courses</span>
             </nav>
             <p className="hidden sm:block text-xs text-gray-400 font-medium tracking-wide uppercase">
@@ -75,9 +72,7 @@ export default function CoursesPage() {
 
             {/* Search */}
             <div className="max-w-md mx-auto relative">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+              <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search courses..."
@@ -104,9 +99,7 @@ export default function CoursesPage() {
               </div>
             ) : filtered.length === 0 ? (
               <div className="text-center py-24">
-                <svg className="w-14 h-14 text-gray-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d={bookIcon} />
-                </svg>
+                <FaBookOpen className="w-12 h-12 text-gray-300 mx-auto mb-4" />
                 <p className="text-gray-400 font-medium">
                   {search ? "No courses match your search." : "No courses available yet."}
                 </p>

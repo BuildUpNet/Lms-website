@@ -4,6 +4,14 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import LogoutModal from "@/components/LogoutModal";
 import { useLogout } from "@/hooks/useLogout";
+import { 
+  FaChevronDown, 
+  FaPhoneAlt, 
+  FaThLarge, 
+  FaSignOutAlt, 
+  FaBars, 
+  FaTimes 
+} from "react-icons/fa";
 
 const resultsSublinks = [
   {
@@ -21,7 +29,7 @@ const resultsSublinks = [
     badgeColor: "bg-green-50 text-green-700",
   },
   {
-    label: "Class 9-10 (Foundation)",
+    label: "Class 6-10 (Foundation)",
     sublabel: "Boards & Olympiads",
     href: "/results/class-9-10",
     badge: "Foundation",
@@ -51,6 +59,7 @@ const navLinks = [
   { label: "Courses", href: "/courses" },
   { label: "Results", href: "/results", dropdown: "results" },
   { label: "Scholarship", href: "/scholarship", dropdown: "scholarship" },
+  { label: "Olympiad", href: "/olympiad" },
   { label: "Gallery", href: "/gallery" },
   { label: "Contact", href: "/contact" },
   { label: "About Us", href: "/about" },
@@ -98,7 +107,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop nav links */}
-          <ul className="hidden lg:flex items-center gap-1">
+          <ul className="hidden lg:flex items-center gap-0.5 xl:gap-1">
             {navLinks.map((link) => {
               if (link.dropdown === "results") {
                 return (
@@ -110,20 +119,14 @@ export default function Navbar() {
                   >
                     <Link
                       href={link.href}
-                      className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C8102E] rounded-md transition-colors duration-200 relative group flex items-center gap-1"
+                      className="px-2.5 xl:px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C8102E] rounded-md transition-colors duration-200 relative group flex items-center gap-1"
                     >
                       {link.label}
-                      <svg
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      <FaChevronDown
+                        className={`w-3 h-3 transition-transform duration-200 ${
                           resultsHover ? "rotate-180 text-[#C8102E]" : "text-gray-400"
                         }`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={2}
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
+                      />
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#C8102E] group-hover:w-full transition-all duration-300 rounded" />
                     </Link>
 
@@ -185,20 +188,14 @@ export default function Navbar() {
                   >
                     <Link
                       href={link.href}
-                      className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C8102E] rounded-md transition-colors duration-200 relative group flex items-center gap-1"
+                      className="px-2.5 xl:px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C8102E] rounded-md transition-colors duration-200 relative group flex items-center gap-1"
                     >
                       {link.label}
-                      <svg
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      <FaChevronDown
+                        className={`w-3 h-3 transition-transform duration-200 ${
                           scholarshipHover ? "rotate-180 text-[#C8102E]" : "text-gray-400"
                         }`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        strokeWidth={2}
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                      </svg>
+                      />
                       <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#C8102E] group-hover:w-full transition-all duration-300 rounded" />
                     </Link>
 
@@ -254,7 +251,7 @@ export default function Navbar() {
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C8102E] rounded-md transition-colors duration-200 relative group"
+                    className="px-2.5 xl:px-3 py-2 text-sm font-medium text-gray-700 hover:text-[#C8102E] rounded-md transition-colors duration-200 relative group"
                   >
                     {link.label}
                     <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#C8102E] group-hover:w-full transition-all duration-300 rounded" />
@@ -266,15 +263,23 @@ export default function Navbar() {
 
           {/* CTA Buttons */}
           <div className="hidden lg:flex items-center gap-3">
+            {/* Circular Call Icon Button (like Allen navbar) */}
+            <a
+              href="tel:+919823300034"
+              aria-label="Call Lakshya Institute (+91 98233-00034)"
+              title="Call us: +91 98233-00034"
+              className="w-10 h-10 rounded-full bg-[#C8102E] text-white flex items-center justify-center hover:bg-[#a50d25] hover:scale-105 active:scale-95 transition-all duration-200 shadow-sm cursor-pointer"
+            >
+              <FaPhoneAlt className="w-4 h-4 text-white" />
+            </a>
+
             {currentUser ? (
               <div className="flex items-center gap-2">
                 <Link
                   href={dashboardHref}
                   className="px-4 py-2.5 text-xs font-bold text-white bg-[#1a1a2e] hover:bg-[#C8102E] rounded-xl transition-all duration-200 shadow-md flex items-center gap-1.5"
                 >
-                  <svg className="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                  </svg>
+                  <FaThLarge className="w-3.5 h-3.5 text-amber-400" />
                   <span>Dashboard</span>
                 </Link>
                 <button
@@ -282,9 +287,7 @@ export default function Navbar() {
                   className="px-3 py-2 text-xs font-bold text-red-600 bg-red-50 hover:bg-[#C8102E] hover:text-white border border-red-200/80 rounded-xl transition-all duration-200 shadow-xs flex items-center gap-1.5 cursor-pointer"
                   title="Logout"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
+                  <FaSignOutAlt className="w-3.5 h-3.5" />
                   <span>Logout</span>
                 </button>
               </div>
@@ -298,36 +301,29 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Mobile menu toggle */}
-          <button
-            className="lg:hidden p-2 rounded-md text-gray-700 hover:text-[#C8102E] hover:bg-gray-100 transition-colors"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          {/* Mobile menu toggle & Call button */}
+          <div className="flex items-center gap-2 lg:hidden">
+            <a
+              href="tel:+919823300034"
+              aria-label="Call Lakshya Institute (+91 98233-00034)"
+              title="Call us: +91 98233-00034"
+              className="w-9 h-9 rounded-full bg-[#C8102E] text-white flex items-center justify-center shadow-xs hover:bg-[#a50d25] transition-colors"
+            >
+              <FaPhoneAlt className="w-3.5 h-3.5 text-white" />
+            </a>
+            <button
+              className="p-2 rounded-md text-gray-700 hover:text-[#C8102E] hover:bg-gray-100 transition-colors"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
             >
               {menuOpen ? (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
+                <FaTimes className="w-5 h-5" />
               ) : (
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
+                <FaBars className="w-5 h-5" />
               )}
-            </svg>
-          </button>
+            </button>
+          </div>
         </div>
 
         {/* Mobile dropdown menu */}
@@ -351,17 +347,11 @@ export default function Navbar() {
                         className="p-1.5 rounded-lg bg-gray-50 text-gray-500 hover:text-[#C8102E]"
                         aria-label="Toggle results sublinks"
                       >
-                        <svg
-                          className={`w-4 h-4 transition-transform duration-200 ${
+                        <FaChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
                             mobileResultsOpen ? "rotate-180" : ""
                           }`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          strokeWidth={2}
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
+                        />
                       </button>
                     </div>
 
@@ -407,17 +397,11 @@ export default function Navbar() {
                         className="p-1.5 rounded-lg bg-gray-50 text-gray-500 hover:text-[#C8102E]"
                         aria-label="Toggle scholarship sublinks"
                       >
-                        <svg
-                          className={`w-4 h-4 transition-transform duration-200 ${
+                        <FaChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
                             mobileScholarshipOpen ? "rotate-180" : ""
                           }`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          strokeWidth={2}
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
+                        />
                       </button>
                     </div>
 

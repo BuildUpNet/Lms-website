@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FaCheck, FaChevronRight } from "react-icons/fa";
 
 const currencyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -85,9 +86,7 @@ export default function CourseCard({ course }) {
         <ul className="mt-5 space-y-3">
           {details.highlights.map((highlight) => (
             <li key={highlight} className="flex items-start gap-2.5 text-sm leading-relaxed text-gray-700">
-              <svg className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#C8102E]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-              </svg>
+              <FaCheck className="mt-1 h-3.5 w-3.5 flex-shrink-0 text-[#C8102E]" />
               <span>{highlight}</span>
             </li>
           ))}
@@ -118,9 +117,7 @@ export default function CourseCard({ course }) {
             className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#C8102E] px-4 py-3 text-sm font-bold text-white shadow-sm shadow-red-900/10 transition-all hover:bg-[#a50d25] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8102E] focus-visible:ring-offset-2"
           >
             Know more
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+            <FaChevronRight className="h-3 w-3" />
           </Link>
         </div>
       </div>

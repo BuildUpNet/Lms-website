@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { authAPI } from "@/services/api";
 import Link from "next/link";
+import { FaTimes } from "react-icons/fa";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -128,7 +129,7 @@ export default function LoginPage() {
             className="text-gray-400 hover:text-gray-600 p-1 rounded-lg transition-colors cursor-pointer text-sm"
             aria-label="Close"
           >
-            ✕
+            <FaTimes className="w-3.5 h-3.5" />
           </button>
         </div>
       )}

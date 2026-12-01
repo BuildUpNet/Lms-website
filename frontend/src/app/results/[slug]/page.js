@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { FaChevronRight } from "react-icons/fa";
 
 export const instant = false;
 
@@ -272,13 +273,9 @@ async function CategoryResultContent({ params }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
             <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
               <Link href="/" className="text-gray-500 hover:text-[#C8102E] transition-colors font-medium">Home</Link>
-              <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <FaChevronRight className="w-2.5 h-2.5 text-gray-400" />
               <Link href="/results" className="text-gray-500 hover:text-[#C8102E] transition-colors font-medium">Results</Link>
-              <svg className="w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <FaChevronRight className="w-2.5 h-2.5 text-gray-400" />
               <span className="text-[#C8102E] font-semibold">{data.badge}</span>
             </nav>
           </div>
