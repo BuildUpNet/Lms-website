@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { galleryAPI } from "@/services/api";
+import SelectedFileName from "@/components/SelectedFileName";
 
 const CATEGORIES = ["General", "Campus", "Classroom", "Events", "Results", "Sports"];
 
@@ -50,9 +51,17 @@ export default function GalleryAdminPage() {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    if (filePreview) URL.revokeObjectURL(filePreview);
     setSelectedFile(file);
     setFilePreview(URL.createObjectURL(file));
     if (!form.title) setForm(f => ({ ...f, title: file.name.replace(/\.[^.]+$/, "") }));
+  };
+
+  const clearSelectedFile = () => {
+    if (filePreview) URL.revokeObjectURL(filePreview);
+    setSelectedFile(null);
+    setFilePreview(null);
+    if (fileRef.current) fileRef.current.value = "";
   };
 
   /* ── Upload ── */
@@ -70,8 +79,7 @@ export default function GalleryAdminPage() {
       if (res.success) {
         setShowModal(false);
         setForm({ title: "", category: "General" });
-        setSelectedFile(null);
-        setFilePreview(null);
+        clearSelectedFile();
         fetchImages();
       } else {
         setError(res.message || "Upload failed");
@@ -232,7 +240,10 @@ export default function GalleryAdminPage() {
                 onClick={() => fileRef.current?.click()}
               >
                 {filePreview ? (
-                  <img src={filePreview} alt="preview" className="max-h-36 mx-auto rounded-lg object-contain" />
+                  <>
+                    <img src={filePreview} alt="preview" className="max-h-36 mx-auto rounded-lg object-contain" />
+                    <SelectedFileName file={selectedFile} onClear={clearSelectedFile} />
+                  </>
                 ) : (
                   <>
                     <svg className="w-10 h-10 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>

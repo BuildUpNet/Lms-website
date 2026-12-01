@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import { resultAPI } from "@/services/api";
 import StudentResultAnalysis from "@/components/StudentResultAnalysis";
+import SelectedFileName from "@/components/SelectedFileName";
 
 function getGrade(percentage) {
   if (percentage >= 90) return "A+";
@@ -25,6 +26,12 @@ export default function TeacherResultsView() {
   const [message, setMessage] = useState("");
   const [loadError, setLoadError] = useState("");
   const [selectedResult, setSelectedResult] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const clearSelectedFile = () => {
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const loadResults = useCallback(async () => {
     const response = await resultAPI.getAll();
@@ -64,7 +71,7 @@ export default function TeacherResultsView() {
       const response = await resultAPI.upload(formData);
       if (!response.success) throw new Error(response.message || "Could not upload results");
       await loadResults();
-      setFile(null);
+      clearSelectedFile();
       form.reset();
       setMessage(`${response.importedRecords} result rows imported successfully.`);
     } catch (uploadError) {
@@ -136,13 +143,26 @@ export default function TeacherResultsView() {
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            type="file"
-            accept=".xlsx,.xls"
-            onChange={(event) => setFile(event.target.files?.[0] || null)}
-            aria-label="Choose results Excel file"
-            className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-gray-700"
-          />
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".xlsx,.xls"
+              onChange={(event) => setFile(event.target.files?.[0] || null)}
+              aria-label="Choose results Excel file"
+              className="sr-only"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="shrink-0 rounded-md border border-gray-300 bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200"
+            >
+              Choose File
+            </button>
+            {file
+              ? <SelectedFileName file={file} onClear={clearSelectedFile} inline showName />
+              : <span className="truncate text-sm text-gray-500">No file chosen</span>}
+          </div>
           <button
             type="submit"
             disabled={uploading}

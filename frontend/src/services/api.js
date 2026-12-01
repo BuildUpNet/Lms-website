@@ -55,15 +55,16 @@ export const authAPI = {
 
 export const studentAPI = {
   getAll: () => apiFetch('/students'),
+  // data can be FormData (with photo) or plain object
   create: (data) =>
     apiFetch('/students', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: data instanceof FormData ? data : JSON.stringify(data),
     }),
   update: (id, data) =>
     apiFetch(`/students/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: data instanceof FormData ? data : JSON.stringify(data),
     }),
   delete: (id) => apiFetch(`/students/${id}`, { method: 'DELETE' }),
 };

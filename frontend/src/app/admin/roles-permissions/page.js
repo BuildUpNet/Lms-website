@@ -2,15 +2,61 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { permissionsAPI } from "@/services/api";
+import { FiChevronDown } from "react-icons/fi";
 
 const inputClass = "w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#C8102E] focus:ring-2 focus:ring-[#C8102E]/10";
 const tabs = ["Roles", "Permissions", "Role assignments", "Teacher batches"];
 const isAssignableAccount = (user) => ["teacher", "staff"].includes(user.account_role);
+const permissionActions = [
+  { key: "view", label: "View" },
+  { key: "add", label: "Add" },
+  { key: "edit", label: "Edit" },
+  { key: "delete", label: "Delete" },
+];
+const permissionDisplayOptions = {
+  "resource.dashboard": { label: "Admin dashboard", group: "Admin resources", description: "View institute-wide admin dashboard information." },
+  "resource.students": { label: "Students", group: "Admin resources", description: "View and manage student records." },
+  "resource.results": { label: "Results", group: "Admin resources", description: "View results and upload result data." },
+  "resource.courses": { label: "Courses", group: "Admin resources", description: "View and manage course listings." },
+  "resource.staff": { label: "Staff", group: "Admin resources", description: "View and manage staff records." },
+  "resource.faculty": { label: "Faculty", group: "Admin resources", description: "View and manage teacher records." },
+  "resource.gallery": { label: "Gallery", group: "Admin resources", description: "View and manage gallery images." },
+  "resource.hero_banners": { label: "Hero banners", group: "Admin resources", description: "View and manage website hero banners." },
+  "resource.duty_schedules": { label: "Duty schedules", group: "Admin resources", description: "View and manage employee duty schedules." },
+  "employee.dashboard": { label: "Employee dashboard", group: "Teacher & staff portal", description: "Open the teacher or staff dashboard." },
+  "employee.profile": { label: "My profile", group: "Teacher & staff portal", description: "View employee profile details." },
+  "employee.attendance": { label: "Attendance", group: "Teacher & staff portal", description: "View attendance and punch in or out." },
+  "employee.results": { label: "Results", group: "Teacher & staff portal", description: "View and upload class results." },
+  "employee.leave": { label: "Leave management", group: "Teacher & staff portal", description: "View leave details and submit requests." },
+  "employee.schedule": { label: "Duty schedule", group: "Teacher & staff portal", description: "View assigned duty schedules." },
+  "employee.documents": { label: "My documents", group: "Teacher & staff portal", description: "View employee documents." },
+  "employee.announcements": { label: "Announcements", group: "Teacher & staff portal", description: "View institute announcements." },
+  "employee.student_queries": { label: "Student queries", group: "Teacher & staff portal", description: "View and respond to student queries." },
+  "employee.help": { label: "HR help desk", group: "Teacher & staff portal", description: "View and submit HR help requests." },
+  "employee.content": { label: "Content upload", group: "Teacher & staff portal", description: "Upload teaching content." },
+  "employee.settings": { label: "Settings", group: "Teacher & staff portal", description: "View account preferences and settings." },
+  "student.dashboard": { label: "Student dashboard", group: "Student portal", description: "Open the student dashboard." },
+  "student.courses": { label: "My courses", group: "Student portal", description: "View enrolled courses." },
+  "student.study_material": { label: "Study material", group: "Student portal", description: "View study materials." },
+  "student.tests": { label: "Tests & exams", group: "Student portal", description: "View tests and exam information." },
+  "student.analysis": { label: "Analysis", group: "Student portal", description: "View performance analysis." },
+  "student.support": { label: "Student support", group: "Student portal", description: "Access student support." },
+  "student.question_bank": { label: "Question bank", group: "Student portal", description: "Access the question bank." },
+  "student.schedule": { label: "Class schedule", group: "Student portal", description: "View the class schedule." },
+  "student.lectures": { label: "Recorded lectures", group: "Student portal", description: "View recorded lectures." },
+  "student.attendance": { label: "Attendance", group: "Student portal", description: "View student attendance." },
+  "student.results": { label: "Results", group: "Student portal", description: "View published results." },
+  "student.profile": { label: "My profile", group: "Student portal", description: "View student profile details." },
+  "parent.dashboard": { label: "Parent dashboard", group: "Parent portal", description: "View linked student information and parent dashboard sections." },
+};
 
 export default function RolesPermissionsPage() {
   const [data, setData] = useState({ permissions: [], roles: [], users: [] });
   const [selectedRoleId, setSelectedRoleId] = useState(null);
   const [draftPermissions, setDraftPermissions] = useState({});
+  const [permissionEnabledOverrides, setPermissionEnabledOverrides] = useState({});
+  const [permissionActionModes, setPermissionActionModes] = useState({});
+  const [expandedPermissionModes, setExpandedPermissionModes] = useState({});
   const [activeTab, setActiveTab] = useState("Roles");
   const [newRoleName, setNewRoleName] = useState("");
   const [editingRoleId, setEditingRoleId] = useState(null);
@@ -127,10 +173,39 @@ export default function RolesPermissionsPage() {
     setDraftPermissions(selectedRole?.permissions || {});
   }, [selectedRole]);
 
-  const permissionGroups = useMemo(() => data.permissions.reduce((groups, permission) => {
-    groups[permission.group] = [...(groups[permission.group] || []), permission];
-    return groups;
-  }, {}), [data.permissions]);
+  const permissionGroups = useMemo(() => {
+    const permissionsByKey = new Map(
+      data.permissions.map((permission) => [
+        permission.key || permission.permission_key,
+        permission,
+      ])
+    );
+    const catalogPermissions = Object.entries(permissionDisplayOptions).map(([key, option]) => ({
+      ...(permissionsByKey.get(key) || {}),
+      key,
+      ...option,
+    }));
+    const additionalPermissions = data.permissions
+      .filter((permission) => {
+        const key = permission.key || permission.permission_key;
+        return key && !permissionDisplayOptions[key];
+      })
+      .map((permission) => {
+        const key = permission.key || permission.permission_key;
+        return {
+          ...permission,
+          key,
+          label: permission.label || permission.name || permission.description || key,
+          group: permission.group || permission.group_name || "Other permissions",
+          description: permission.description || "",
+        };
+      });
+
+    return [...catalogPermissions, ...additionalPermissions].reduce((groups, permission) => {
+      groups[permission.group] = [...(groups[permission.group] || []), permission];
+      return groups;
+    }, {});
+  }, [data.permissions]);
 
   const visibleUsers = data.users;
 
@@ -428,15 +503,89 @@ export default function RolesPermissionsPage() {
                 <h3 className="border-b border-gray-100 bg-gray-50 px-4 py-3 text-xs font-extrabold uppercase tracking-wide text-gray-600">{groupName}</h3>
                 <div className="divide-y divide-gray-100">
                   {permissions.map((permission) => {
-                    const checked = selectedIsAdmin || Boolean(draftPermissions[permission.key]);
+                    const modeKey = `${selectedRoleId ?? "none"}:${permission.key}`;
+                    const enabled = permissionEnabledOverrides[modeKey]
+                      ?? (selectedIsAdmin || Boolean(draftPermissions[permission.key]));
+                    const actionModes = permissionActionModes[modeKey] || {
+                      view: true,
+                      add: selectedIsAdmin,
+                      edit: selectedIsAdmin,
+                      delete: selectedIsAdmin,
+                    };
+                    const expanded = Boolean(expandedPermissionModes[modeKey]);
+                    const actionsPanelId = `permission-actions-${modeKey.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
                     return (
-                      <label key={permission.key} className="flex cursor-pointer items-start gap-3 px-4 py-3.5 transition hover:bg-gray-50">
-                        <input type="checkbox" checked={checked} disabled={selectedIsAdmin || saving} onChange={(event) => setDraftPermissions((current) => ({ ...current, [permission.key]: event.target.checked }))} className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-[#C8102E] disabled:cursor-not-allowed" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-bold text-gray-800">{permission.label}</span>
-                          <span className="mt-0.5 block text-xs leading-relaxed text-gray-500">{permission.description}</span>
-                        </span>
-                      </label>
+                      <div key={permission.key} className="px-4 py-3.5 transition hover:bg-gray-50">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-gray-800">{permission.label}</p>
+                            <p className="mt-0.5 text-xs leading-relaxed text-gray-500">{permission.description}</p>
+                          </div>
+                          <div className="flex flex-shrink-0 items-center gap-2">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={enabled}
+                              aria-label={`${enabled ? "Disable" : "Enable"} ${permission.label}`}
+                              onClick={() => {
+                                const nextEnabled = !enabled;
+                                setPermissionEnabledOverrides((current) => ({
+                                  ...current,
+                                  [modeKey]: nextEnabled,
+                                }));
+                                if (!selectedIsAdmin) {
+                                  setDraftPermissions((current) => ({
+                                    ...current,
+                                    [permission.key]: nextEnabled,
+                                  }));
+                                }
+                              }}
+                              className={`inline-flex h-6 items-center gap-2 rounded-full text-xs font-medium transition-colors focus:outline-none focus-visible:underline focus-visible:underline-offset-2
+                                ${enabled ? "text-emerald-700" : "text-gray-500"}`}
+                            >
+                              <span className={`relative inline-flex h-4 w-8 flex-shrink-0 items-center rounded-full transition-colors ${enabled ? "bg-emerald-500" : "bg-gray-300"}`}>
+                                <span className={`absolute left-0.5 h-3 w-3 rounded-full bg-white shadow-sm transition-transform ${enabled ? "translate-x-4" : ""}`} />
+                              </span>
+                              {enabled ? "Enabled" : "Disabled"}
+                            </button>
+                            <button
+                              type="button"
+                              aria-expanded={expanded}
+                              aria-controls={actionsPanelId}
+                              onClick={() => setExpandedPermissionModes((current) => ({
+                                ...current,
+                                [modeKey]: !current[modeKey],
+                              }))}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition hover:text-gray-900 focus:outline-none focus-visible:underline focus-visible:underline-offset-2"
+                            >
+                              Options
+                              <FiChevronDown className={`h-3.5 w-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </div>
+                        {expanded && (
+                          <div id={actionsPanelId} className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-lg bg-gray-50 px-3 py-2.5">
+                            {permissionActions.map(({ key, label }) => (
+                              <label key={key} className={`inline-flex items-center gap-2 text-xs font-medium ${enabled ? "cursor-pointer text-gray-700" : "cursor-not-allowed text-gray-400"}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(actionModes[key])}
+                                  disabled={!enabled}
+                                  onChange={(event) => setPermissionActionModes((current) => ({
+                                    ...current,
+                                    [modeKey]: {
+                                      ...actionModes,
+                                      [key]: event.target.checked,
+                                    },
+                                  }))}
+                                  className="h-4 w-4 rounded border-gray-300 accent-[#C8102E] disabled:cursor-not-allowed"
+                                />
+                                {label}
+                              </label>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>

@@ -257,7 +257,7 @@ export default function BatchesPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <button type="button" onClick={() => openEditForm(batch)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50">Edit / reassign</button>
+                        <button type="button" onClick={() => openEditForm(batch)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-50">Edit</button>
                         <button type="button" onClick={() => handleDelete(batch)} className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50">Remove</button>
                       </div>
                     </td>

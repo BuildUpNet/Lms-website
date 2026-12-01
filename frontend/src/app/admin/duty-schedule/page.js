@@ -147,11 +147,16 @@ export default function DutyScheduleAdminPage() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingDayIndex, setSavingDayIndex] = useState(null);
+  const [savedDays, setSavedDays] = useState([]);
+  const [expandedDays, setExpandedDays] = useState([]);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [viewMode, setViewMode] = useState("edit");
+  const [viewRoleFilter, setViewRoleFilter] = useState("all");
   const formSectionRef = useRef(null);
 
-  const fetchEmployees = useCallback(async (initializeSelection = false) => {
+  const fetchEmployees = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -160,11 +165,6 @@ export default function DutyScheduleAdminPage() {
         throw new Error(response.message || "Could not load employees.");
       }
       setEmployees(response.data);
-      if (initializeSelection && response.data.length) {
-        const firstEmployee = response.data[0];
-        setSelectedKey(`${firstEmployee.employee_type}:${firstEmployee.id}`);
-        setForm(scheduleToForm(firstEmployee.schedule));
-      }
     } catch (requestError) {
       setError(requestError.message || "Could not load employees.");
     } finally {
@@ -173,7 +173,7 @@ export default function DutyScheduleAdminPage() {
   }, []);
 
   useEffect(() => {
-    fetchEmployees(true);
+    fetchEmployees();
   }, [fetchEmployees]);
 
   useEffect(() => {
@@ -193,10 +193,20 @@ export default function DutyScheduleAdminPage() {
   ) || null;
 
   const selectEmployee = (employee) => {
-    setSelectedKey(`${employee.employee_type}:${employee.id}`);
-    setForm(scheduleToForm(employee.schedule));
-    setError("");
-    setSuccess("");
+    if (employee.schedule) {
+      // If employee has schedule, switch to view mode and filter to show their role
+      setViewMode("view");
+      setViewRoleFilter(employee.employee_type);
+      formSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      // If no schedule, show empty form for creating new one
+      setSelectedKey(`${employee.employee_type}:${employee.id}`);
+      setForm(newScheduleForm());
+      setError("");
+      setSuccess("");
+      setSavedDays([]);
+      setExpandedDays([]);
+    }
   };
 
   const updateSlot = (collection, index, field, value) => {
@@ -291,6 +301,40 @@ export default function DutyScheduleAdminPage() {
     }));
   };
 
+  const handleSaveDay = (dayIndex) => {
+    const dayPlan = form.working_days[dayIndex];
+    if (!dayPlan) return;
+
+    // Mark as saved and collapse it
+    setSavedDays((prev) => [...prev.filter((d) => d !== dayPlan.day_of_week), dayPlan.day_of_week]);
+    
+    // Clear expanded days — no auto-expand next day
+    setExpandedDays([]);
+
+    // Find next available day not yet added
+    const usedDays = form.working_days.map((d) => d.day_of_week);
+    const nextDay = days.find((d) => !usedDays.includes(d.value));
+
+    if (nextDay) {
+      // Add fresh blank day but don't auto-expand it
+      setForm((current) => ({
+        ...current,
+        working_days: [
+          ...current.working_days,
+          { day_of_week: nextDay.value, start_time: "", end_time: "", slots: [] },
+        ].sort((a, b) => a.day_of_week - b.day_of_week),
+      }));
+    }
+  };
+
+  const toggleDayExpand = (dayOfWeek) => {
+    setExpandedDays((prev) =>
+      prev.includes(dayOfWeek)
+        ? prev.filter((d) => d !== dayOfWeek)
+        : [dayOfWeek] // Only allow one day expanded at a time
+    );
+  };
+
   const handleSave = async (event) => {
     event.preventDefault();
     if (!selectedEmployee) return;
@@ -322,7 +366,10 @@ export default function DutyScheduleAdminPage() {
           ? { ...employee, schedule: response.data }
           : employee
       ));
-      setForm(scheduleToForm(response.data));
+      setForm(newScheduleForm());
+      setSelectedKey("");
+      setSavedDays([]);
+      setExpandedDays([]);
       setSuccess("Duty schedule saved and shared with the employee.");
       formSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (requestError) {
@@ -396,7 +443,127 @@ export default function DutyScheduleAdminPage() {
 
       {error && <p role="alert" className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(280px,0.75fr)_minmax(0,1.65fr)]">
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setViewMode("edit")}
+          className={`rounded-full px-4 py-2 text-xs font-bold transition ${viewMode === "edit" ? "bg-[#1a1a2e] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+        >
+          Create/Edit Schedules
+        </button>
+        <button
+          type="button"
+          onClick={() => setViewMode("view")}
+          className={`rounded-full px-4 py-2 text-xs font-bold transition ${viewMode === "view" ? "bg-[#C8102E] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+        >
+          View Saved Schedules
+        </button>
+      </div>
+
+      {viewMode === "view" && (
+        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-extrabold text-[#1a1a2e]">Saved Schedules</h2>
+              <p className="mt-1 text-xs text-gray-500">View all active duty schedules filtered by role.</p>
+            </div>
+            <div className="flex gap-2">
+              {[
+                { label: "All", value: "all" },
+                { label: "Teachers", value: "teacher" },
+                { label: "Staff", value: "staff" },
+              ].map((filter) => (
+                <button key={filter.value} type="button" onClick={() => setViewRoleFilter(filter.value)} className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition ${viewRoleFilter === filter.value ? "bg-[#C8102E] text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {employees
+            .filter((employee) => employee.schedule && (viewRoleFilter === "all" || employee.employee_type === viewRoleFilter))
+            .length === 0 ? (
+            <p className="rounded-xl border border-dashed border-gray-200 bg-gray-50/50 px-4 py-6 text-center text-sm text-gray-500">No saved schedules for this role.</p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {employees
+                .filter((employee) => employee.schedule && (viewRoleFilter === "all" || employee.employee_type === viewRoleFilter))
+                .map((employee) => {
+                  const schedule = employee.schedule;
+                  const workingDaysInfo = (schedule.working_days || [])
+                    .map((d) => days.find(day => day.value === Number(d.day_of_week))?.label || `Day ${d.day_of_week}`)
+                    .join(", ");
+                  const totalSlots = (schedule.slots || []).length;
+
+                  return (
+                    <div key={`${employee.employee_type}:${employee.id}`} className="flex flex-col rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition hover:shadow-md">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${employee.employee_type === "teacher" ? "bg-blue-50 text-blue-700" : "bg-violet-50 text-violet-700"}`}>
+                            {[employee.first_name, employee.last_name].filter(Boolean).map((part) => part[0]).join("").toUpperCase()}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate font-bold text-gray-800">{employee.first_name} {employee.last_name || ""}</p>
+                            <p className="truncate text-xs text-gray-500">{employee.position || (employee.employee_type === "teacher" ? "Teacher" : "Staff")}</p>
+                          </div>
+                        </div>
+                        <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-bold ${employee.employee_type === "teacher" ? "bg-blue-100 text-blue-700" : "bg-violet-100 text-violet-700"}`}>
+                          {employee.employee_type}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 space-y-2 border-t border-gray-100 pt-4">
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-600">Effective Period</p>
+                          <p className="mt-1 text-xs text-gray-700">
+                            {new Date(schedule.effective_from).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                            {schedule.effective_to && ` – ${new Date(schedule.effective_to).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-[11px] font-semibold text-gray-600">Working Days</p>
+                          <p className="mt-1 text-xs text-gray-700">{workingDaysInfo || "No days"}</p>
+                        </div>
+
+                        {(schedule.working_days || []).length > 0 && (
+                          <div>
+                            <p className="text-[11px] font-semibold text-gray-600">Working Hours</p>
+                            <div className="mt-1 space-y-1">
+                              {(schedule.working_days || [])
+                                .sort((a, b) => Number(a.day_of_week) - Number(b.day_of_week))
+                                .map((day, idx) => (
+                                  <p key={idx} className="text-xs text-gray-700">
+                                    {days.find(d => d.value === Number(day.day_of_week))?.label || `Day ${day.day_of_week}`}: {String(day.start_time).slice(0, 5)} – {String(day.end_time).slice(0, 5)}
+                                  </p>
+                                ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="mt-3 rounded-lg bg-blue-50 px-3 py-2">
+                          <p className="text-xs font-semibold text-blue-700">{totalSlots} schedule entries</p>
+                          <p className="text-[11px] text-blue-600">{(schedule.slots || []).filter(s => s.schedule_kind === "weekly").length} weekly · {(schedule.slots || []).filter(s => s.schedule_kind === "special").length} special</p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => selectEmployee(employee)}
+                        className="mt-4 rounded-lg bg-gray-100 py-2 text-xs font-bold text-gray-700 transition hover:bg-gray-200"
+                      >
+                        Edit Schedule
+                      </button>
+                    </div>
+                  );
+                })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {viewMode === "edit" && (
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(280px,0.75fr)_minmax(0,1.65fr)]">
         <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
           <div className="border-b border-gray-100 p-4">
             <h2 className="text-base font-extrabold text-[#1a1a2e]">Employees</h2>
@@ -482,67 +649,131 @@ export default function DutyScheduleAdminPage() {
                     <h3 className="text-sm font-extrabold text-gray-800">Working days and hours</h3>
                     <p className="mt-1 text-xs text-gray-500">Set the full shift for each day, then add its classes and duties.</p>
                   </div>
-                  <button type="button" onClick={addWorkingDay} disabled={form.working_days.length === 7} className="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50">+ Add working day</button>
+                  {(expandedDays.length === 0 || form.working_days.length === 0) && (
+                    <button type="button" onClick={addWorkingDay} disabled={form.working_days.length === 7} className="rounded-xl border border-gray-200 px-3 py-2 text-xs font-bold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50">+ Add working day</button>
+                  )}
                 </div>
                 <div className="space-y-3">
                   {form.working_days.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-gray-200 px-4 py-5 text-center text-xs text-gray-500">No working days added. Add a day to set its shift hours and schedule entries.</p>
-                  ) : form.working_days.map((dayPlan, dayIndex) => (
-                    <section key={`working-day-${dayIndex}`} className="space-y-4 rounded-2xl border border-gray-100 bg-gray-50/40 p-4">
-                      <div className="flex flex-wrap items-end justify-between gap-3">
-                        <label className="text-xs font-semibold text-gray-600">
-                          Working day
-                          <select
-                            value={dayPlan.day_of_week}
-                            onChange={(event) => updateWorkingDay(dayIndex, "day_of_week", Number(event.target.value))}
-                            className={`${inputClass} mt-1.5 min-w-40`}
-                          >
-                            {days.map((day) => (
-                              <option
-                                key={day.value}
-                                value={day.value}
-                                disabled={form.working_days.some((otherDay, otherIndex) => otherIndex !== dayIndex && otherDay.day_of_week === day.value)}
-                              >
-                                {day.label}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <button type="button" onClick={() => removeWorkingDay(dayIndex)} className="rounded-lg px-2 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50">Remove day</button>
-                      </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <label className="text-xs font-semibold text-gray-600">
-                          Full-day start time
-                          <input required type="time" value={dayPlan.start_time} onChange={(event) => updateWorkingDay(dayIndex, "start_time", event.target.value)} className={`${inputClass} mt-1.5`} />
-                        </label>
-                        <label className="text-xs font-semibold text-gray-600">
-                          Full-day end time
-                          <input required type="time" value={dayPlan.end_time} onChange={(event) => updateWorkingDay(dayIndex, "end_time", event.target.value)} className={`${inputClass} mt-1.5`} />
-                        </label>
-                      </div>
-                      <div className="border-t border-gray-100 pt-4">
-                        <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                  ) : form.working_days.map((dayPlan, dayIndex) => {
+                    const isSaved = savedDays.includes(dayPlan.day_of_week);
+                    const isExpanded = expandedDays.includes(dayPlan.day_of_week);
+                    // If nothing is expanded and this is the first unsaved day, expand it
+                    const shouldAutoExpand = expandedDays.length === 0 && !isSaved && form.working_days.findIndex(d => !savedDays.includes(d.day_of_week)) === dayIndex;
+                    const displayExpanded = isExpanded || shouldAutoExpand;
+                    const dayLabel = days.find(d => d.value === dayPlan.day_of_week)?.label || "Day";
+
+                    return (
+                    <section key={`working-day-${dayIndex}`} className={`rounded-2xl border ${isSaved ? "border-emerald-100 bg-emerald-50/20" : "border-gray-100 bg-gray-50/40"}`}>
+
+                      {/* Collapsed summary row — always visible */}
+                      <div
+                        className="flex cursor-pointer items-center justify-between gap-3 px-4 py-3"
+                        onClick={() => toggleDayExpand(dayPlan.day_of_week)}
+                      >
+                        <div className="flex items-center gap-3">
+                          {isSaved ? (
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500">
+                              <svg className="h-3.5 w-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                              </svg>
+                            </span>
+                          ) : (
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-200 text-xs font-bold text-gray-500">{dayPlan.day_of_week}</span>
+                          )}
                           <div>
-                            <h4 className="text-xs font-extrabold text-gray-700">Classes and duties</h4>
-                            <p className="mt-1 text-[11px] text-gray-500">Entries must fit within this day&apos;s working hours.</p>
+                            <p className="text-sm font-bold text-gray-800">{dayLabel}</p>
+                            {isSaved && dayPlan.start_time && (
+                              <p className="text-xs text-gray-400">{dayPlan.start_time} – {dayPlan.end_time} · {dayPlan.slots.length} {dayPlan.slots.length === 1 ? "entry" : "entries"}</p>
+                            )}
                           </div>
-                          <button type="button" onClick={() => addWorkingDaySlot(dayIndex)} className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 transition hover:bg-gray-50">+ Add another class</button>
                         </div>
-                        <div className="space-y-3">
-                          {dayPlan.slots.length === 0 ? (
-                            <p className="rounded-xl border border-dashed border-gray-200 bg-white px-4 py-4 text-center text-xs text-gray-500">No classes or duties added for this day.</p>
-                          ) : dayPlan.slots.map((slot, slotIndex) => (
-                            <ScheduleSlotFields
-                              key={`weekly-${dayIndex}-${slotIndex}`}
-                              slot={slot}
-                              onChange={(field, value) => updateWorkingDaySlot(dayIndex, slotIndex, field, value)}
-                              onRemove={() => removeWorkingDaySlot(dayIndex, slotIndex)}
-                            />
-                          ))}
+                        <div className="flex items-center gap-2">
+                          {isSaved && (
+                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">Saved</span>
+                          )}
+                          <svg className={`h-4 w-4 text-gray-400 transition-transform ${displayExpanded ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                          </svg>
                         </div>
                       </div>
+
+                      {/* Expanded form */}
+                      {displayExpanded && (
+                        <div className="space-y-4 border-t border-gray-100 px-4 pb-4 pt-4">
+                          <div className="flex flex-wrap items-end justify-between gap-3">
+                            <label className="text-xs font-semibold text-gray-600">
+                              Working day
+                              <select
+                                value={dayPlan.day_of_week}
+                                onChange={(event) => updateWorkingDay(dayIndex, "day_of_week", Number(event.target.value))}
+                                className={`${inputClass} mt-1.5 min-w-40`}
+                              >
+                                {days.map((day) => (
+                                  <option
+                                    key={day.value}
+                                    value={day.value}
+                                    disabled={form.working_days.some((otherDay, otherIndex) => otherIndex !== dayIndex && otherDay.day_of_week === day.value)}
+                                  >
+                                    {day.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button type="button" onClick={() => removeWorkingDay(dayIndex)} className="rounded-lg px-2 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50">Remove day</button>
+                          </div>
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <label className="text-xs font-semibold text-gray-600">
+                              Full-day start time
+                              <input required type="time" value={dayPlan.start_time} onChange={(event) => updateWorkingDay(dayIndex, "start_time", event.target.value)} className={`${inputClass} mt-1.5`} />
+                            </label>
+                            <label className="text-xs font-semibold text-gray-600">
+                              Full-day end time
+                              <input required type="time" value={dayPlan.end_time} onChange={(event) => updateWorkingDay(dayIndex, "end_time", event.target.value)} className={`${inputClass} mt-1.5`} />
+                            </label>
+                          </div>
+                          <div className="border-t border-gray-100 pt-4">
+                            <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                              <div>
+                                <h4 className="text-xs font-extrabold text-gray-700">Classes and duties</h4>
+                                <p className="mt-1 text-[11px] text-gray-500">Entries must fit within this day&apos;s working hours.</p>
+                              </div>
+                              <button type="button" onClick={() => addWorkingDaySlot(dayIndex)} className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700 transition hover:bg-gray-50">+ Add another class</button>
+                            </div>
+                            <div className="space-y-3">
+                              {dayPlan.slots.length === 0 ? (
+                                <p className="rounded-xl border border-dashed border-gray-200 bg-white px-4 py-4 text-center text-xs text-gray-500">No classes or duties added for this day.</p>
+                              ) : dayPlan.slots.map((slot, slotIndex) => (
+                                <ScheduleSlotFields
+                                  key={`weekly-${dayIndex}-${slotIndex}`}
+                                  slot={slot}
+                                  onChange={(field, value) => updateWorkingDaySlot(dayIndex, slotIndex, field, value)}
+                                  onRemove={() => removeWorkingDaySlot(dayIndex, slotIndex)}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Save Day button */}
+                          <div className="flex items-center justify-between border-t border-gray-100 pt-3">
+                            <span className="text-xs text-gray-400">
+                              {isSaved ? "Re-edit and save again, or click Save schedule when all days are done." : "Fill all classes, then save this day."}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleSaveDay(dayIndex)}
+                              disabled={!dayPlan.start_time || !dayPlan.end_time}
+                              className="rounded-xl bg-[#1a1a2e] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#C8102E] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {isSaved ? "Update day" : "Save day & continue"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </section>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -574,7 +805,8 @@ export default function DutyScheduleAdminPage() {
             </form>
           )}
         </section>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

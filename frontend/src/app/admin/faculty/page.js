@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { teacherAPI } from "@/services/api";
+import SelectedFileName from "@/components/SelectedFileName";
 
 const statusColor = {
   active: "bg-green-100 text-green-700",
@@ -24,7 +25,13 @@ export default function FacultyPage() {
   const [editingTeacher, setEditingTeacher] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [imageFile, setImageFile] = useState(null);
+  const imageInputRef = useRef(null);
   const [errors, setErrors] = useState({});
+
+  const clearImageFile = () => {
+    setImageFile(null);
+    if (imageInputRef.current) imageInputRef.current.value = "";
+  };
 
   useEffect(() => {
     fetchTeachers();
@@ -80,7 +87,7 @@ export default function FacultyPage() {
       if (data.success) {
         setForm(emptyForm);
         setEditingTeacher(null);
-        setImageFile(null);
+        clearImageFile();
         setErrors({});
         setShowModal(false);
         await fetchTeachers();
@@ -97,7 +104,7 @@ export default function FacultyPage() {
   const openAddForm = () => {
     setEditingTeacher(null);
     setForm(emptyForm);
-    setImageFile(null);
+    clearImageFile();
     setErrors({});
     setApiError("");
     setShowModal(true);
@@ -117,7 +124,7 @@ export default function FacultyPage() {
       status: teacher.status || "active",
       years_experience: teacher.years_experience == null ? "" : String(teacher.years_experience),
     });
-    setImageFile(null);
+    clearImageFile();
     setErrors({});
     setApiError("");
     setShowModal(true);
@@ -290,12 +297,16 @@ export default function FacultyPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1">Profile Photo</label>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={(event) => setImageFile(event.target.files?.[0] || null)}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl"
-                />
+                <div className="flex min-w-0 items-center gap-1">
+                  <input
+                    ref={imageInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(event) => setImageFile(event.target.files?.[0] || null)}
+                    className="min-w-0 flex-1 px-3 py-2 text-sm border border-gray-200 rounded-xl"
+                  />
+                  <SelectedFileName file={imageFile} onClear={clearImageFile} inline />
+                </div>
                 <p className="mt-1 text-xs text-gray-400">
                   {editingTeacher?.profile_image && !imageFile
                     ? "Current photo will remain unless you choose a new one."

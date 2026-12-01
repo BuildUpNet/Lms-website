@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useLogout } from "@/hooks/useLogout";
 import TeacherResultsView from "@/components/TeacherResultsView";
+import SelectedFileName from "@/components/SelectedFileName";
 import { employeeDutyScheduleAPI } from "@/services/api";
 
 const iconPaths = {
@@ -672,6 +673,12 @@ function LeaveCalendar({ month, onMonthChange }) {
 function LeaveView({ onSubmitted }) {
   const [submitted, setSubmitted] = useState(false);
   const [month, setMonth] = useState(new Date(PREVIEW_TODAY.getFullYear(), PREVIEW_TODAY.getMonth(), 1));
+  const [supportingDocument, setSupportingDocument] = useState(null);
+  const supportingDocumentRef = useRef(null);
+  const clearSupportingDocument = () => {
+    setSupportingDocument(null);
+    if (supportingDocumentRef.current) supportingDocumentRef.current.value = "";
+  };
   const handleSubmit = (event) => {
     event.preventDefault();
     setSubmitted(true);
@@ -704,7 +711,13 @@ function LeaveView({ onSubmitted }) {
             <div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Leave type</label><select required className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-700 focus:border-[#C8102E] focus:outline-none"><option value="">Select leave type</option><option>Casual Leave</option><option>Sick Leave</option><option>Earned Leave</option><option>Unpaid Leave</option></select></div>
             <div className="grid grid-cols-2 gap-3"><div><label className="mb-1.5 block text-xs font-semibold text-gray-600">From date</label><input required type="date" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-700 focus:border-[#C8102E] focus:outline-none" /></div><div><label className="mb-1.5 block text-xs font-semibold text-gray-600">To date</label><input required type="date" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-700 focus:border-[#C8102E] focus:outline-none" /></div></div>
             <div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Reason</label><textarea required rows={3} placeholder="Share a brief reason for your leave..." className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm text-gray-700 focus:border-[#C8102E] focus:outline-none" /></div>
-            <div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Supporting document <span className="font-normal text-gray-400">(optional)</span></label><input type="file" className="w-full text-xs text-gray-500 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-gray-700" /></div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-gray-600">Supporting document <span className="font-normal text-gray-400">(optional)</span></label>
+              <div className="flex min-w-0 items-center gap-1">
+                <input ref={supportingDocumentRef} type="file" onChange={(event) => setSupportingDocument(event.target.files?.[0] || null)} className="min-w-0 flex-1 text-xs text-gray-500 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-gray-700" />
+                <SelectedFileName file={supportingDocument} onClear={clearSupportingDocument} inline />
+              </div>
+            </div>
             <ActionButton type="submit">Submit application</ActionButton>
           </form>
         </Card>
@@ -1124,6 +1137,12 @@ function HelpDeskView({ onSubmitted }) {
 }
 
 function ContentUploadView({ onSubmitted }) {
+  const [file, setFile] = useState(null);
+  const fileInputRef = useRef(null);
+  const clearSelectedFile = () => {
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
   const handleSubmit = (event) => {
     event.preventDefault();
     onSubmitted("Upload details saved in this UI preview only; no content was uploaded.");
@@ -1138,7 +1157,13 @@ function ContentUploadView({ onSubmitted }) {
             <div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Resource title</label><input required placeholder="e.g. Laws of Motion · Revision Notes" className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-[#C8102E] focus:outline-none" /></div>
             <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Resource type</label><select className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm"><option>Study material</option><option>Recorded video</option><option>Assignment</option><option>Practice test</option></select></div><div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Subject</label><select className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm"><option>Physics</option><option>Mathematics</option><option>Chemistry</option><option>Biology</option></select></div></div>
             <div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Assign to batches</label><div className="space-y-2">{batches.map((batch) => <label key={batch.name} className="flex cursor-pointer items-center justify-between rounded-xl border border-gray-200 px-3 py-2.5 text-xs hover:bg-gray-50"><span className="flex items-center gap-2"><input type="checkbox" className="accent-[#C8102E]" />{batch.name}</span><span className="text-gray-400">{batch.students} students</span></label>)}</div></div>
-            <div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Choose file</label><input required type="file" className="w-full rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3 text-xs text-gray-500 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-bold file:text-gray-700" /></div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-gray-600">Choose file</label>
+              <div className="flex min-w-0 items-center gap-1">
+                <input ref={fileInputRef} required type="file" onChange={(event) => setFile(event.target.files?.[0] || null)} className="min-w-0 flex-1 rounded-xl border border-dashed border-gray-300 bg-gray-50 p-3 text-xs text-gray-500 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-2 file:text-xs file:font-bold file:text-gray-700" />
+                <SelectedFileName file={file} onClear={clearSelectedFile} inline />
+              </div>
+            </div>
             <div><label className="mb-1.5 block text-xs font-semibold text-gray-600">Description <span className="font-normal text-gray-400">(optional)</span></label><textarea rows={2} placeholder="Tell students what they will learn..." className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2.5 text-sm focus:border-[#C8102E] focus:outline-none" /></div>
             <ActionButton type="submit"><Icon d={iconPaths.upload} className="h-4 w-4" />Preview upload</ActionButton>
           </form>

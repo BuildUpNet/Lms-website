@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { heroBannerAPI } from "@/services/api";
+import SelectedFileName from "@/components/SelectedFileName";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/api\/?$/, "");
 
@@ -30,6 +31,11 @@ export default function HeroBannersAdminPage() {
   const [deletingBanner, setDeletingBanner] = useState(false);
   const fileInputRef = useRef(null);
   const orderSaveTimersRef = useRef({});
+
+  const clearSelectedFile = () => {
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const loadBanners = useCallback(async () => {
     setLoading(true);
@@ -69,8 +75,7 @@ export default function HeroBannersAdminPage() {
       if (response.success) {
         setBanners((current) => [response.data, ...current]);
         setOrderValues((current) => ({ ...current, [response.data.id]: "0" }));
-        setFile(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
+        clearSelectedFile();
       } else {
         console.error("Failed to upload hero banner:", response.message || "Unknown API error");
       }
@@ -254,15 +259,18 @@ export default function HeroBannersAdminPage() {
         <form onSubmit={handleUpload} className="grid gap-x-4 gap-y-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div>
             <label htmlFor="banner-image" className="mb-1.5 block text-xs font-semibold text-gray-600">Banner image</label>
-            <input
-              ref={fileInputRef}
-              id="banner-image"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              required
-              onChange={(event) => setFile(event.target.files?.[0] || null)}
-              className="h-11 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#C8102E]"
-            />
+            <div className="flex min-w-0 items-center gap-1">
+              <input
+                ref={fileInputRef}
+                id="banner-image"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                onChange={(event) => setFile(event.target.files?.[0] || null)}
+                className="h-11 min-w-0 flex-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-red-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#C8102E]"
+              />
+              <SelectedFileName file={file} onClear={clearSelectedFile} inline />
+            </div>
           </div>
           <button
             type="submit"

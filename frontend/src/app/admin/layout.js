@@ -1,12 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useLogout } from "@/hooks/useLogout";
 import { authAPI, employeeDutyScheduleAPI, studentAPI } from "@/services/api";
 import { FaArrowLeft } from "react-icons/fa6";
+import {
+  FiBell,
+  FiBookOpen,
+  FiBriefcase,
+  FiCalendar,
+  FiCheckCircle,
+  FiCheckSquare,
+  FiChevronDown,
+  FiColumns,
+  FiFileText,
+  FiGrid,
+  FiHelpCircle,
+  FiHome,
+  FiImage,
+  FiLogOut,
+  FiMenu,
+  FiSettings,
+  FiShield,
+  FiUpload,
+  FiUser,
+  FiUserPlus,
+  FiUsers,
+  FiVolume2,
+  FiClock,
+} from "react-icons/fi";
 import EmployeeDashboard from "@/components/EmployeeDashboard";
 import StudentDashboard   from "@/app/student/dashboard/page";
 import StudentCourses     from "@/app/student/courses/page";
@@ -22,73 +47,73 @@ const navItems = [
     label: "Dashboard",
     href: "/admin",
     permission: "resource.dashboard",
-    icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+    icon: FiHome,
   },
   {
     label: "Students",
     href: "/admin/students",
     permission: "resource.students",
-    icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
+    icon: FiUsers,
   },
   {
     label: "Results",
     href: "/admin/results",
     permission: "resource.results",
-    icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4",
+    icon: FiCheckSquare,
   },
   {
     label: "Courses",
     href: "/admin/courses",
     permission: "resource.courses",
-    icon: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253",
+    icon: FiBookOpen,
   },
   {
     label: "Batches",
     href: "/admin/batches",
     permission: "resource.courses",
-    icon: "M8 3v3m8-3v3M4 9h16M5 5h14a1 1 0 011 1v13H4V6a1 1 0 011-1zm3 8h3m-3 3h6",
+    icon: FiCalendar,
   },
   {
     label: "Staff",
     href: "/admin/staff",
     permission: "resource.staff",
-    icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zM5 3a2 2 0 00-2 2v1",
+    icon: FiBriefcase,
   },
   {
     label: "Faculty",
     href: "/admin/faculty",
     permission: "resource.faculty",
-    icon: "M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10",
+    icon: FiGrid,
   },
   {
     label: "Gallery",
     href: "/admin/gallery",
     permission: "resource.gallery",
-    icon: "M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z",
+    icon: FiImage,
   },
   {
     label: "Hero Banners",
     href: "/admin/hero-banners",
     permission: "resource.hero_banners",
-    icon: "M4 6h16M4 12h16M4 18h16M7 3v18m10-18v18",
+    icon: FiColumns,
   },
   {
     label: "Duty Schedules",
     href: "/admin/duty-schedule",
     permission: "resource.duty_schedules",
-    icon: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14H3V6a2 2 0 012-2zm3 10h3m-3 4h5",
+    icon: FiCalendar,
   },
   {
     label: "Parent Accounts",
     href: "/admin/parents",
     adminOnly: true,
-    icon: "M16 11a4 4 0 10-8 0 4 4 0 008 0zm-12 9a8 8 0 0116 0M19 8a3 3 0 010 6m2 6a6 6 0 00-3-5.2",
+    icon: FiUserPlus,
   },
   {
     label: "Roles & Permissions",
     href: "/admin/roles-permissions",
     adminOnly: true,
-    icon: "M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z",
+    icon: FiShield,
   },
 ];
 
@@ -109,14 +134,14 @@ const previewIcons = {
   gallery: navItems[7].icon,
   banners: navItems[8].icon,
   dutySchedules: navItems[9].icon,
-  profile: "M20 21a8 8 0 00-16 0m8-10a4 4 0 100-8 4 4 0 000 8z",
-  attendance: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v14H3V6a2 2 0 012-2zm3 10h3m-3 4h8",
-  schedule: "M12 6v6l4 2m5-2a9 9 0 11-18 0 9 9 0 0118 0z",
-  documents: "M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2zm7 0v5h5m-9 5h5m-5 4h5",
-  announcements: "M11 5l6-3v20l-6-3H5a2 2 0 01-2-2v-8a2 2 0 012-2h6zm0 0v14m-5 0l2 5h4l-2-5",
-  help: "M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-4 4v-4z",
-  upload: "M12 16V4m0 0L7 9m5-5l5 5M4 16v4h16v-4",
-  settings: "M12 8a4 4 0 100 8 4 4 0 000-8zm8 4a8 8 0 00-.1-1.2l2-1.5-2-3.5-2.4 1a8 8 0 00-2.1-1.2L15 3h-4l-.4 2.6a8 8 0 00-2.1 1.2l-2.4-1-2 3.5 2 1.5a8 8 0 000 2.4l-2 1.5 2 3.5 2.4-1a8 8 0 002.1 1.2L11 21h4l.4-2.6a8 8 0 002.1-1.2l2.4 1 2-3.5-2-1.5A8 8 0 0020 12z",
+  profile: FiUser,
+  attendance: FiCalendar,
+  schedule: FiClock,
+  documents: FiFileText,
+  announcements: FiVolume2,
+  help: FiHelpCircle,
+  upload: FiUpload,
+  settings: FiSettings,
 };
 
 const teacherPreviewSections = [
@@ -168,6 +193,9 @@ const roleMenuSections = {
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const navRef = useRef(null);
+  const settingsSectionRef = useRef(null);
   const [previewRole, setPreviewRole] = useState("admin");
   const [accessUser, setAccessUser] = useState(null);
   const [previewSection, setPreviewSection] = useState("dashboard");
@@ -183,7 +211,9 @@ export default function AdminLayout({ children }) {
   const isAdminUser = accessUser?.role === "admin";
   const isPreviewingRole = isAdminUser && previewRole !== "admin";
   const visibleNavItems = navItems.filter((item) =>
-    item.adminOnly ? isAdminUser : isAdminUser || Boolean(accessUser?.permissions?.[item.permission])
+    item.href === "/admin/roles-permissions"
+      ? false
+      : item.adminOnly ? isAdminUser : isAdminUser || Boolean(accessUser?.permissions?.[item.permission])
   );
   const menuSections = isPreviewingRole ? roleMenuSections[previewRole] : [{ title: "", items: visibleNavItems }];
   const requiredPermission = getAdminPermission(pathname);
@@ -286,17 +316,34 @@ export default function AdminLayout({ children }) {
     setSelectedStudentId("");
   };
 
-  const rolePills = [
-    { value: "admin",   label: "Admin"   },
+  const handleSettingsToggle = () => {
+    const shouldOpen = !settingsOpen;
+    setSettingsOpen(shouldOpen);
+    if (!shouldOpen) return;
+
+    requestAnimationFrame(() => {
+      const nav = navRef.current;
+      const settingsSection = settingsSectionRef.current;
+      if (!nav || !settingsSection) return;
+
+      const navTop = nav.getBoundingClientRect().top;
+      const settingsTop = settingsSection.getBoundingClientRect().top;
+      nav.scrollTo({
+        top: nav.scrollTop + settingsTop - navTop,
+        behavior: "smooth",
+      });
+    });
+  };
+
+  const roleOptions = [
+    { value: "admin",   label: "Main Menu" },
     { value: "student", label: "Student" },
     { value: "teacher", label: "Teacher" },
     { value: "staff",   label: "Staff"   },
   ];
 
-  const previewRoleLabel = rolePills.find((r) => r.value === previewRole)?.label ?? previewRole;
-
   return (
-    <ProtectedRoute requiredPermission={requiredPermission}>
+    <ProtectedRoute allowedRoles={["admin"]} requiredPermission={requiredPermission}>
       <div className="min-h-screen bg-[#f7f8fc] flex">
 
       {/* ── Sidebar ──────────────────────────────────── */}
@@ -315,9 +362,7 @@ export default function AdminLayout({ children }) {
         {/* Logo area */}
         <div className="flex items-center gap-3 px-5 py-5 border-b border-white/10">
           <div className="w-9 h-9 rounded-xl bg-[#C8102E] flex items-center justify-center flex-shrink-0">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-            </svg>
+            <FiCheckCircle className="h-5 w-5 text-white" aria-hidden="true" />
           </div>
           <div>
             <p className="text-white font-bold text-sm leading-tight">Lakshya Admin</p>
@@ -326,35 +371,24 @@ export default function AdminLayout({ children }) {
         </div>
 
         {/* Nav links */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav ref={navRef} className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
 
           {/* ── Role Switcher ── */}
           {isAdminUser && <>
           <p className="px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-gray-500">
             View As
           </p>
-          <div className="mb-4 grid grid-cols-2 gap-1.5">
-            {rolePills.map(({ value, label }) => {
-              const isActive = previewRole === value;
-              return (
-                <button
-                  key={value}
-                  onClick={() => handleRoleChange(value)}
-                  title={`Preview ${label} dashboard`}
-                  className={`flex items-center gap-1.5 px-2 py-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer
-                    ${isActive
-                      ? "bg-[#C8102E] text-white shadow-md shadow-red-900/40 ring-1 ring-[#C8102E]"
-                      : "bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/10"
-                    }`}
-                >
-                  <span className="truncate">{label}</span>
-                  {isActive && (
-                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#F5C518] flex-shrink-0" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          <label htmlFor="preview-role" className="sr-only">Choose a portal to preview</label>
+          <select
+            id="preview-role"
+            value={previewRole}
+            onChange={(event) => handleRoleChange(event.target.value)}
+            className="mb-4 w-full rounded-md border-0 bg-transparent px-1 py-2 text-sm font-medium text-gray-300 transition hover:bg-white/5 hover:text-white focus:outline-none focus:ring-0"
+          >
+            {roleOptions.map(({ value, label }) => (
+              <option key={value} value={value} className="bg-[#1a1a2e] text-gray-200">{label}</option>
+            ))}
+          </select>
           {previewRole === "student" && (
             <div className="mb-3">
               <label htmlFor="portal-student" className="sr-only">Choose student</label>
@@ -428,11 +462,10 @@ export default function AdminLayout({ children }) {
                       ? "bg-[#C8102E] text-white shadow-md shadow-red-900/30"
                       : "text-gray-400 hover:bg-white/5 hover:text-white"
                     }`;
+                  const Icon = icon;
                   const content = (
                     <>
-                      <svg className="w-4.5 h-4.5 w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-                      </svg>
+                      <Icon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
                       <span>{label}</span>
                       {badge && (
                         <span className="ml-auto rounded-full bg-[#F5C518] px-1.5 py-0.5 text-xs font-bold text-[#1a1a2e]">
@@ -473,6 +506,57 @@ export default function AdminLayout({ children }) {
               </div>
             </div>
           ))}
+          {!isPreviewingRole && isAdminUser && (
+            <div ref={settingsSectionRef} className="mt-4">
+              <button
+                type="button"
+                onClick={handleSettingsToggle}
+                aria-expanded={settingsOpen || pathname.startsWith("/admin/roles-permissions")}
+                aria-controls="admin-settings-menu"
+                className="flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 text-left text-gray-400 hover:bg-white/5 hover:text-white"
+              >
+                <FiSettings className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+                <span>Settings</span>
+                <FiChevronDown
+                  className={`ml-auto h-4 w-4 transition-transform ${settingsOpen || pathname.startsWith("/admin/roles-permissions") ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+              {(settingsOpen || pathname.startsWith("/admin/roles-permissions")) && (
+                <div id="admin-settings-menu" className="ml-4 mt-1 space-y-1 border-l border-white/10 pl-3">
+                  <Link
+                    href="/admin/roles-permissions"
+                    onClick={() => setSidebarOpen(false)}
+                    aria-current={pathname.startsWith("/admin/roles-permissions") ? "page" : undefined}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all
+                      ${pathname.startsWith("/admin/roles-permissions")
+                        ? "bg-[#C8102E] text-white"
+                        : "text-gray-400 hover:bg-white/5 hover:text-white"
+                      }`}
+                  >
+                    <span>Roles &amp; Permissions</span>
+                  </Link>
+                  <button
+                    type="button"
+                    disabled
+                    title="Queries is coming soon"
+                    className="flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-500 cursor-not-allowed"
+                  >
+                    <span>Queries</span>
+                    <span className="ml-auto text-[10px] uppercase tracking-wide text-gray-500">Soon</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={loggingOut}
+                    className="flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-300 hover:bg-[#C8102E] hover:text-white transition-all disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <span>{loggingOut ? "Logging out..." : "Logout"}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </nav>
 
         {/* Bottom — back to site */}
@@ -489,11 +573,6 @@ export default function AdminLayout({ children }) {
             <FaArrowLeft/>
             Back to Website
           </Link>
-          <button
-            onClick={handleLogout}
-            className=" w-full p-2 rounded-xl text-sm font-semibold text-red-300 bg-transparent hover:bg-[#C8102E] hover:text-white border border-red-500/20 hover:border-[#C8102E] transition-all duration-200 shadow-xs group cursor-pointer">
-            Logout Account
-          </button>
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5">
             <div className="w-8 h-8 rounded-full bg-[#C8102E] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
               A
@@ -518,9 +597,7 @@ export default function AdminLayout({ children }) {
               onClick={() => setSidebarOpen(true)}
               aria-label="Open sidebar"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <FiMenu className="h-5 w-5" aria-hidden="true" />
             </button>
 
             {/* Page title from pathname */}
@@ -533,9 +610,7 @@ export default function AdminLayout({ children }) {
             <div className="flex items-center gap-3">
               {/* Notification bell */}
               <button className="relative p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors" aria-label="Notifications">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.8}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
+                <FiBell className="h-5 w-5" aria-hidden="true" />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#C8102E] rounded-full" />
               </button>
 
@@ -546,9 +621,7 @@ export default function AdminLayout({ children }) {
                 aria-label="Logout"
                 title="Logout of session"
               >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
+                <FiLogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Logout</span>
               </button>
 
@@ -570,9 +643,7 @@ export default function AdminLayout({ children }) {
             /* Student pill but no student chosen yet */
             <div className="flex flex-col items-center justify-center h-full min-h-[60vh] gap-4 text-center px-6">
               <div className="w-16 h-16 rounded-2xl bg-[#1a1a2e] flex items-center justify-center">
-                <svg className="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+                <FiUsers className="h-8 w-8 text-gray-300" aria-hidden="true" />
               </div>
               <div>
                 <p className="text-gray-800 font-semibold text-base">Select a student to preview</p>
