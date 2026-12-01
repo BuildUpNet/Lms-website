@@ -18,6 +18,7 @@ import resultRoutes from "./routes/resultRoutes.js"
 import permissionsRoutes from "./routes/permissionsRoutes.js";
 import parentRoutes from "./routes/parentRoutes.js";
 import parentPortalRoutes from "./routes/parentPortalRoutes.js";
+import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 
 dotenv.config();
 if (!process.env.VERCEL) connectDB();
@@ -70,6 +71,10 @@ app.use("/api/parent-portal", parentPortalRoutes);
 app.get("/", (req, res) => {
     res.send("Lakshya LMS Backend is running!");
 });
+
+// 404 & Centralized Error Handling Middleware
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 const configuredPort = process.env.PORT;
 const PORT = configuredPort ? Number(configuredPort) : 5000;
