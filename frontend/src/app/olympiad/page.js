@@ -7,6 +7,7 @@ import OlympiadHeroBanner from "@/components/olympiad/OlympiadHeroBanner";
 import OlympiadProgramsSection from "@/components/olympiad/OlympiadProgramsSection";
 import OlympiadTestimonials from "@/components/olympiad/OlympiadTestimonials";
 import OlympiadWhyChooseUs from "@/components/olympiad/OlympiadWhyChooseUs";
+import OlympiadFaqSection from "@/components/olympiad/OlympiadFaqSection";
 import { FaChevronRight } from "react-icons/fa";
 
 const olympiadStages = [
@@ -99,8 +100,11 @@ export default function OlympiadPage() {
         {/* Unique Interactive Why Choose Us Section */}
         <OlympiadWhyChooseUs />
 
+        {/* Interactive Olympiad FAQ Section */}
+        <OlympiadFaqSection />
+
         {/* Bottom CTA */}
-        <section className="py-16 bg-white text-center">
+        <section className="py-16 bg-[#f7f8fc] border-t border-gray-100 text-center">
           <div className="max-w-3xl mx-auto px-4 sm:px-6">
             <h2 className="text-3xl sm:text-4xl font-black text-[#1a1a2e] mb-3">
               Give Your Child the Olympiad Edge Today
